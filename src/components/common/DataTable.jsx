@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
+import Button from './Button'
 import EmptyState from './EmptyState'
 import Spinner from './Spinner'
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from './icons'
-import Button from './Button'
 
 function compare(a, b) {
   if (a === b) return 0
@@ -11,8 +11,16 @@ function compare(a, b) {
   return typeof a === 'string' ? a.localeCompare(b) : a - b
 }
 
+const renderCell = (column, row) => (column.render ? column.render(row) : row[column.key])
+
+const isEmpty = (value) => value === null || value === undefined || value === ''
+
 /**
- * columns: [{ key, header, render?, align?, sortable?, sortValue?, className? }]
+ * columns: [{ key, header, render?, align?, sortable?, sortValue?, className?, hideOnMobile? }]
+ *
+ * From the md breakpoint up the rows are shown as a table. On phones each row becomes a
+ * compact card: the first column is the title, columns without a header (row actions)
+ * go to the bottom, and the rest are label and value pairs.
  */
 export default function DataTable({
   columns,
@@ -46,9 +54,22 @@ export default function DataTable({
 
   const alignClass = (align) => (align === 'right' ? 'text-right tabular-nums' : 'text-left')
 
+  const [titleColumn, ...otherColumns] = columns
+  const detailColumns = otherColumns.filter((c) => c.header && !c.hideOnMobile)
+  const actionColumns = otherColumns.filter((c) => !c.header)
+
+  const rowProps = (row) =>
+    onRowClick
+      ? {
+          onClick: () => onRowClick(row),
+          onKeyDown: (event) => event.key === 'Enter' && onRowClick(row),
+          tabIndex: 0,
+        }
+      : {}
+
   return (
     <div>
-      <div className="overflow-x-auto">
+      <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full text-sm">
           <thead className="bg-slate-50 text-xs text-slate-600">
             <tr>
@@ -60,11 +81,7 @@ export default function DataTable({
                   className={`whitespace-nowrap px-4 py-2.5 font-medium ${alignClass(column.align)} ${column.className || ''}`}
                 >
                   {column.sortable ? (
-                    <button
-                      type="button"
-                      onClick={() => toggleSort(column.key)}
-                      className="inline-flex items-center gap-1 hover:text-slate-900"
-                    >
+                    <button type="button" onClick={() => toggleSort(column.key)} className="inline-flex items-center gap-1 hover:text-slate-900">
                       {column.header}
                       {sort?.key === column.key &&
                         (sort.direction === 'asc' ? (
@@ -84,14 +101,12 @@ export default function DataTable({
             {visible.map((row) => (
               <tr
                 key={row[rowKey]}
-                onClick={onRowClick ? () => onRowClick(row) : undefined}
-                onKeyDown={onRowClick ? (event) => event.key === 'Enter' && onRowClick(row) : undefined}
-                tabIndex={onRowClick ? 0 : undefined}
+                {...rowProps(row)}
                 className={onRowClick ? 'cursor-pointer hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none' : undefined}
               >
                 {columns.map((column) => (
                   <td key={column.key} className={`px-4 py-3 text-slate-700 ${alignClass(column.align)} ${column.className || ''}`}>
-                    {column.render ? column.render(row) : row[column.key]}
+                    {renderCell(column, row)}
                   </td>
                 ))}
               </tr>
@@ -99,6 +114,38 @@ export default function DataTable({
           </tbody>
         </table>
       </div>
+
+      <ul className="divide-y divide-slate-100 md:hidden">
+        {visible.map((row) => (
+          <li
+            key={row[rowKey]}
+            {...rowProps(row)}
+            className={`px-4 py-3.5 ${onRowClick ? 'cursor-pointer active:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none' : ''}`}
+          >
+            <div className="font-medium text-slate-900">{renderCell(titleColumn, row)}</div>
+            {detailColumns.length > 0 && (
+              <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {detailColumns.map((column) => {
+                  const value = renderCell(column, row)
+                  return (
+                    <div key={column.key} className="min-w-0">
+                      <dt className="text-xs text-slate-500">{column.header}</dt>
+                      <dd className="mt-0.5 break-words text-slate-800">{isEmpty(value) ? '—' : value}</dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            )}
+            {actionColumns.length > 0 && (
+              <div className="mt-3 flex justify-end gap-2">
+                {actionColumns.map((column) => (
+                  <span key={column.key}>{renderCell(column, row)}</span>
+                ))}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
 
       {loading && (
         <div className="flex justify-center py-10">
@@ -108,7 +155,7 @@ export default function DataTable({
       {!loading && rows.length === 0 && <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />}
 
       {!loading && sorted.length > pageSize && (
-        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
           <span>
             {(current - 1) * pageSize + 1}–{Math.min(current * pageSize, sorted.length)} of {sorted.length}
           </span>

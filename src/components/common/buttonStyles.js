@@ -9,8 +9,8 @@ const variants = {
 }
 
 const sizes = {
-  sm: 'px-2.5 py-1.5 text-sm',
-  md: 'px-3.5 py-2 text-sm',
+  sm: 'px-2.5 py-2 text-sm sm:py-1.5',
+  md: 'px-3.5 py-2.5 text-sm sm:py-2',
 }
 
 export function buttonClasses({ variant = 'primary', size = 'md', className = '' } = {}) {

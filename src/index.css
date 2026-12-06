@@ -24,6 +24,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Let grid children shrink below their content width, so a wide table scrolls inside its card
+     instead of widening the whole page. */
+  .grid > * {
+    min-width: 0;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;

@@ -98,9 +98,11 @@ export default function Dashboard() {
           value={demand.perDay !== null ? formatNumber(demand.perDay) : '—'}
           unit={demand.perDay !== null ? 'sacks/day' : undefined}
           hint={
-            demand.trend !== null
-              ? `${demand.trend >= 0 ? 'Up' : 'Down'} ${formatPercent(Math.abs(demand.trend), 0)} on the previous week`
-              : 'Based on recent distributions'
+            demand.trend === null
+              ? 'Based on recent distributions'
+              : Math.abs(demand.trend) < 0.05
+                ? 'Steady compared with the previous week'
+                : `${demand.trend > 0 ? 'Up' : 'Down'} ${formatPercent(Math.abs(demand.trend), 0)} on the previous week`
           }
         />
 

@@ -19,6 +19,10 @@ BigasTrack replaces separate paper and spreadsheet records with one system. Staf
 
 Beneficiary verification, queueing and payment are intentionally left out. Distribution is recorded as totals per schedule.
 
+## Devices
+
+The interface adapts to phones, tablets and computers. On computers and landscape tablets the navigation sits in a sidebar. On phones and portrait tablets it opens from the menu button, tables turn into cards, and form fields use a size that stops iPhones from zooming in. To keep BigasTrack on a home screen, open the site in Chrome on Android and choose Install app, or in Safari on iPhone or iPad choose Share, then Add to Home Screen.
+
 ## Roles
 
 | Role | Can do |

@@ -31,7 +31,7 @@ export default function Sidebar({ onNavigate }) {
                     end={end}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
+                      `flex items-center gap-3 rounded-md px-2.5 py-2.5 text-sm lg:py-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 ${
                         isActive ? 'bg-brand-50 font-medium text-brand-800' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                       }`
                     }

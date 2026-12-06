@@ -235,9 +235,9 @@ export default function RestockDetail() {
           </Card>
         </div>
 
-        <div className="space-y-6">
+        <div className="contents xl:block xl:space-y-6">
           {canManage && !['received', 'cancelled'].includes(status) && (
-            <Card title="Actions">
+            <Card title="Actions" className="order-first xl:order-none">
               <div className="flex flex-col gap-2">
                 {(status === 'draft' || status === 'needs_revision') && (
                   <>

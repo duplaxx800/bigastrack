@@ -264,7 +264,7 @@ export default function DistributionDetail() {
         </div>
 
         {canManage && (
-          <Card title="Actions" className="self-start">
+          <Card title="Actions" className="order-first self-start xl:order-none">
             <div className="flex flex-col gap-2">
               {distribution.status === 'scheduled' && <Button onClick={() => setModal('coordinate')}>Record barangay or LGU notice</Button>}
               {distribution.status === 'coordinated' && <Button onClick={() => setModal('prepare')}>Mark rice as prepared</Button>}
