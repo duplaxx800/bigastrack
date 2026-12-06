@@ -75,7 +75,7 @@ function AddUserForm({ onDone, onClose }) {
       <Field label="Email" htmlFor="email" required error={errors.email}>
         <input id="email" type="email" autoComplete="off" value={values.email} onChange={set('email')} className={inputClass(!!errors.email)} />
       </Field>
-      <Field label="Temporary password" htmlFor="password" required error={errors.password} hint="Share it with the staff member, who can change it with Forgot password on the sign-in page.">
+      <Field label="Temporary password" htmlFor="password" required error={errors.password} hint="Share it with the staff member. They can reset it from the sign-in page.">
         <input id="password" type="text" autoComplete="off" value={values.password} onChange={set('password')} className={inputClass(!!errors.password)} />
       </Field>
       <Field label="Role" htmlFor="role">
@@ -173,7 +173,7 @@ export default function Users() {
     <>
       <PageHeader
         title="Users"
-        description="Staff accounts and what each role can do."
+        description="Staff accounts and roles."
         actions={
           <Button icon={UserPlus} onClick={() => setModal({ type: 'add' })}>
             Add user

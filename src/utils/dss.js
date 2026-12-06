@@ -260,15 +260,15 @@ function buildRecommendations(a, settings, requests) {
       id: 'no-data',
       severity: 'info',
       title: 'No stock has been recorded yet',
-      detail: 'Record the beginning inventory in Settings, then log deliveries and distributions. The forecasts start working once a few days of distributions are on file.',
+      detail: 'Record the beginning inventory in Settings. Forecasts start after a few days of distributions.',
       action: { label: 'Open settings', to: '/settings' },
     })
   } else if (!a.hasForecast) {
     add({
       id: 'few-records',
       severity: 'info',
-      title: 'Forecasts need more distribution records',
-      detail: `At least ${MIN_DEMAND_DAYS} days with recorded distributions are needed. Until then the configured reorder point of ${formatNumber(settings.reorderPoint)} sacks is used.`,
+      title: 'Not enough records to forecast',
+      detail: `Needs ${MIN_DEMAND_DAYS}+ days of distributions. Using the set reorder point of ${formatNumber(settings.reorderPoint)} sacks for now.`,
     })
   }
 
@@ -279,7 +279,7 @@ function buildRecommendations(a, settings, requests) {
       title: a.onHand <= 0 ? 'The warehouse is out of stock' : 'Stock is at or below the safety level',
       detail:
         days !== null
-          ? `${formatNumber(a.onHand)} sacks on hand covers about ${dayText(days)} of forecast demand. Safety stock is ${formatNumber(a.levels.safetyStock)} sacks.`
+          ? `${formatNumber(a.onHand)} sacks on hand, about ${dayText(days)} of demand. Safety stock is ${formatNumber(a.levels.safetyStock)}.`
           : `${formatNumber(a.onHand)} sacks on hand.`,
       action: a.restock.needed ? restockAction : undefined,
     })
@@ -288,9 +288,9 @@ function buildRecommendations(a, settings, requests) {
       id: 'low-stock',
       severity: 'warning',
       title: 'Stock has reached the reorder point',
-      detail: `${formatNumber(a.onHand)} sacks on hand against a reorder point of ${formatNumber(a.levels.reorderPoint)} sacks.${
-        a.inbound.qty > 0 ? ` ${formatNumber(a.inbound.qty)} sacks are already approved or scheduled.` : ''
-      }${a.projectedStockout ? ` At the forecast pace, stock runs out around ${formatDate(a.projectedStockout)}.` : ''}`,
+      detail: `${formatNumber(a.onHand)} sacks on hand, reorder point ${formatNumber(a.levels.reorderPoint)}.${
+        a.inbound.qty > 0 ? ` ${formatNumber(a.inbound.qty)} already incoming.` : ''
+      }${a.projectedStockout ? ` Runs out around ${formatDate(a.projectedStockout)}.` : ''}`,
       action: a.restock.needed ? restockAction : undefined,
     })
   }
@@ -299,8 +299,8 @@ function buildRecommendations(a, settings, requests) {
     add({
       id: 'position-low',
       severity: 'info',
-      title: 'Stock plus incoming deliveries is near the reorder point',
-      detail: `Position is ${formatNumber(a.restock.position)} sacks (on hand plus approved deliveries). A request for ${formatNumber(a.restock.suggestedQty)} sacks keeps cover at the target level.`,
+      title: 'Stock and incoming are near the reorder point',
+      detail: `${formatNumber(a.restock.position)} sacks including approved deliveries. Request ${formatNumber(a.restock.suggestedQty)} to reach target cover.`,
       action: restockAction,
     })
   }
@@ -310,7 +310,7 @@ function buildRecommendations(a, settings, requests) {
       id: 'projected-stockout',
       severity: 'warning',
       title: `Projected to run out on ${formatDate(a.projectedStockout)}`,
-      detail: `At ${formatNumber(a.demand.perDay)} sacks per day and with the deliveries currently scheduled, stock will not last the next ${PROJECTION_DAYS} days.`,
+      detail: `At ${formatNumber(a.demand.perDay)} sacks/day, stock will not last ${PROJECTION_DAYS} days even with scheduled deliveries.`,
       action: a.restock.suggestedQty > 0 ? restockAction : undefined,
     })
   }
@@ -320,7 +320,7 @@ function buildRecommendations(a, settings, requests) {
       id: `overdue-${request.id}`,
       severity: 'warning',
       title: `Delivery ${request.refNo} is overdue`,
-      detail: `It was scheduled for ${formatDate(request.scheduledDate)} (${formatNumber(requestQty(request))} sacks) and has not been received.`,
+      detail: `Due ${formatDate(request.scheduledDate)}, ${formatNumber(requestQty(request))} sacks. Not yet received.`,
       action: { label: 'Receive delivery', to: `/inventory/receiving/new?requestId=${request.id}` },
     })
   }
@@ -331,7 +331,7 @@ function buildRecommendations(a, settings, requests) {
       id: 'needs-revision',
       severity: 'info',
       title: `${needsRevision.length} restock ${needsRevision.length === 1 ? 'request needs' : 'requests need'} revision`,
-      detail: 'NFA asked for changes. Update the request and submit it again.',
+      detail: 'NFA asked for changes. Update and resubmit.',
       action: { label: 'Open requests', to: '/supply' },
     })
   }
@@ -341,7 +341,7 @@ function buildRecommendations(a, settings, requests) {
       id: `shortfall-${item.id}`,
       severity: 'warning',
       title: `${item.areaName} on ${formatDate(item.date)} may be short`,
-      detail: `${item.refNo} needs ${formatNumber(item.allocatedQty)} sacks, but projected stock falls ${formatNumber(item.shortBy)} sacks short by then.`,
+      detail: `${item.refNo} needs ${formatNumber(item.allocatedQty)} sacks. Projected stock is ${formatNumber(item.shortBy)} short.`,
       action: { label: 'Open schedule', to: `/distribution/${item.id}` },
     })
   }
@@ -349,12 +349,12 @@ function buildRecommendations(a, settings, requests) {
   const spoilage = a.spoilage
   if (spoilage.recent.handled > 0 && spoilage.recent.rate > spoilage.threshold) {
     const change =
-      spoilage.earlier.handled > 0 ? ` The previous 30 days were ${formatPercent(spoilage.earlier.rate)}.` : ''
+      spoilage.earlier.handled > 0 ? ` Previous 30 days: ${formatPercent(spoilage.earlier.rate)}.` : ''
     add({
       id: 'spoilage',
       severity: 'warning',
       title: 'Spoilage is above the limit',
-      detail: `${formatNumber(spoilage.recent.spoilage)} sacks (${formatPercent(spoilage.recent.rate)}) spoiled in the last 30 days; the limit is ${formatPercent(spoilage.threshold)}.${change} Inspect storage conditions.`,
+      detail: `${formatNumber(spoilage.recent.spoilage)} sacks (${formatPercent(spoilage.recent.rate)}) in 30 days, limit ${formatPercent(spoilage.threshold)}.${change} Check storage.`,
       action: { label: 'View ledger', to: '/inventory' },
     })
   }
@@ -363,8 +363,8 @@ function buildRecommendations(a, settings, requests) {
     add({
       id: `underserved-${area.areaId}`,
       severity: 'warning',
-      title: `${area.name} is receiving less than allocated`,
-      detail: `Only ${formatPercent(area.fillRate, 0)} of the rice allocated over the last 30 days was released (${formatNumber(area.released)} of ${formatNumber(area.allocated)} sacks).`,
+      title: `${area.name} is under-served`,
+      detail: `${formatPercent(area.fillRate, 0)} of allocation released in 30 days (${formatNumber(area.released)} of ${formatNumber(area.allocated)} sacks).`,
       action: { label: 'View distributions', to: '/distribution' },
     })
   }
@@ -375,7 +375,7 @@ function buildRecommendations(a, settings, requests) {
       id: 'demand-trend',
       severity: 'info',
       title: `Demand is ${up ? 'up' : 'down'} ${formatPercent(Math.abs(a.demand.trend), 0)} on the previous week`,
-      detail: `The last 7 days averaged ${formatNumber(a.demand.avg7)} sacks per day, against ${formatNumber(a.demand.previousWeek)} the week before. Forecasts already weigh recent days more heavily.`,
+      detail: `Last 7 days: ${formatNumber(a.demand.avg7)} sacks/day, versus ${formatNumber(a.demand.previousWeek)} the week before.`,
     })
   }
 
@@ -384,7 +384,7 @@ function buildRecommendations(a, settings, requests) {
       id: 'near-capacity',
       severity: 'info',
       title: 'The warehouse is almost full',
-      detail: `Stock is ${formatPercent(a.capacityRatio, 0)} of the ${formatNumber(a.capacity)}-sack capacity. New deliveries beyond the remaining room cannot be accepted.`,
+      detail: `${formatPercent(a.capacityRatio, 0)} of the ${formatNumber(a.capacity)}-sack capacity. Deliveries beyond the room are refused.`,
     })
   }
 
@@ -392,10 +392,10 @@ function buildRecommendations(a, settings, requests) {
     add({
       id: 'all-clear',
       severity: 'success',
-      title: 'No action needed right now',
+      title: 'No action needed',
       detail:
         days !== null
-          ? `Stock covers about ${dayText(days)} of forecast demand and is above the reorder point.`
+          ? `About ${dayText(days)} of cover, above the reorder point.`
           : 'Stock is above the reorder point.',
     })
   }

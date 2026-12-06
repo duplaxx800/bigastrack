@@ -5,7 +5,7 @@ export default function NotFound() {
   return (
     <EmptyState
       title="Page not found"
-      description="The page you are looking for does not exist or has moved."
+      description="This page does not exist."
       action={<LinkButton to="/">Go to dashboard</LinkButton>}
     />
   )

@@ -186,11 +186,11 @@ function InventoryReport({ from, to, periodLabel }) {
       <div className="grid gap-6 xl:grid-cols-3">
         <Card title="Inventory summary" description={periodLabel}>
           <table className="w-full text-sm">
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200">
               {lines.map((line) => (
-                <tr key={line.label} className={line.strong ? 'font-semibold text-slate-900' : 'text-slate-700'}>
-                  <td className="py-2.5 pr-4">{line.label}</td>
-                  <td className="py-2.5 text-right tabular-nums">{line.strong ? formatNumber(line.value) : formatSigned(line.value)}</td>
+                <tr key={line.label} className={`odd:bg-white even:bg-slate-200 ${line.strong ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+                  <td className="px-3 py-2.5">{line.label}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">{line.strong ? formatNumber(line.value) : formatSigned(line.value)}</td>
                 </tr>
               ))}
             </tbody>
@@ -334,7 +334,7 @@ function DistributionReport({ from, to, periodLabel }) {
           rowKey="areaId"
           rows={areas}
           emptyTitle="No distributions in this period"
-          emptyDescription="Completed distributions are summarised here by area."
+          emptyDescription="Completed distributions by area appear here."
           columns={[
             { key: 'name', header: 'Area', sortable: true, className: 'font-medium text-slate-900' },
             { key: 'trips', header: 'Trips', align: 'right', sortable: true, render: (r) => formatNumber(r.trips) },
@@ -477,7 +477,7 @@ export default function Reports() {
 
   return (
     <>
-      <PageHeader title="Reports" description="Inventory, distribution and delivery reports for any period, ready to print or export." />
+      <PageHeader title="Reports" description="Inventory, distribution and delivery reports. Print or export." />
 
       <Card className="mb-6">
         <div className="flex flex-wrap items-end gap-4">

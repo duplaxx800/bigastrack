@@ -104,7 +104,7 @@ function ReceivingFormBody({ requests, initialRequestId }) {
 
   return (
     <>
-      <PageHeader title="Receive delivery" description="Check the delivery against the order, then accept it or hold it for review." backTo="/inventory/receiving" backLabel="Back to receiving" />
+      <PageHeader title="Receive delivery" description="Check against the order, then accept or hold." backTo="/inventory/receiving" backLabel="Back to receiving" />
 
       <form onSubmit={submit} noValidate>
         <div className="grid gap-6 xl:grid-cols-3">
@@ -113,7 +113,7 @@ function ReceivingFormBody({ requests, initialRequestId }) {
               <div className="space-y-4">
                 {formError && <Alert tone="danger">{formError}</Alert>}
 
-                <Field label="Restock request" htmlFor="requestId" hint="Choose the request this delivery fulfils, or record an unplanned delivery.">
+                <Field label="Restock request" htmlFor="requestId" hint="Pick the request, or leave blank for an unplanned delivery.">
                   <select id="requestId" value={values.requestId} onChange={set('requestId')} className={inputClass()}>
                     <option value="">Unplanned delivery (no request)</option>
                     {requests.map((r) => (

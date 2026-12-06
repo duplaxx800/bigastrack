@@ -74,7 +74,7 @@ export default function DecisionSupport() {
     <>
       <PageHeader
         title="Decision support"
-        description="Forecasts and recommendations calculated from the delivery, inventory and distribution records."
+        description="Forecasts and recommendations from your records."
         actions={
           <>
             <Badge tone={confidence.tone}>{confidence.label}</Badge>
@@ -113,7 +113,7 @@ export default function DecisionSupport() {
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card title="Stock outlook, next 14 days" description="Projected at the forecast demand, including scheduled deliveries" className="xl:col-span-2">
+        <Card title="Stock outlook, next 14 days" description="At forecast demand, with scheduled deliveries" className="xl:col-span-2">
           <ForecastChart projection={a.projection} reorderPoint={levels.reorderPoint} capacity={a.capacity} />
         </Card>
 
@@ -136,7 +136,7 @@ export default function DecisionSupport() {
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card
           title="Demand by area, last 30 days"
-          description={a.fillRate !== null ? `Overall, ${formatPercent(a.fillRate, 0)} of allocated rice was released` : 'Rice released compared with the 30 days before'}
+          description={a.fillRate !== null ? `${formatPercent(a.fillRate, 0)} of allocation released` : 'Released vs. the previous 30 days'}
           padded={false}
           className="xl:col-span-2"
         >
@@ -145,7 +145,7 @@ export default function DecisionSupport() {
             rows={a.areas}
             pageSize={10}
             emptyTitle="No distributions in the last 30 days"
-            emptyDescription="Area demand appears once distributions are recorded."
+            emptyDescription="Shown once distributions are recorded."
             columns={[
               { key: 'name', header: 'Area', sortable: true, className: 'font-medium text-slate-900' },
               { key: 'released', header: 'Released', align: 'right', sortable: true, render: (r) => formatNumber(r.released) },
@@ -165,7 +165,7 @@ export default function DecisionSupport() {
           />
         </Card>
 
-        <Card title="Spoilage monitor" description={`Limit is ${formatPercent(a.spoilage.threshold)} of rice handled`}>
+        <Card title="Spoilage monitor" description={`Limit: ${formatPercent(a.spoilage.threshold)}`}>
           <div className="mb-4 grid grid-cols-2 gap-4 text-sm">
             <div>
               <p className="text-slate-500">Last 30 days</p>

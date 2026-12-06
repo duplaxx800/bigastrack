@@ -21,13 +21,13 @@ import { formatNumber } from '../utils/format'
 import { hasErrors, isPositiveInt, toInt } from '../utils/validators'
 
 const FIELDS = [
-  { key: 'capacity', label: 'Warehouse capacity (sacks)', hint: 'The most rice the warehouse can hold. Deliveries beyond this are refused.', min: 1 },
+  { key: 'capacity', label: 'Warehouse capacity (sacks)', hint: 'Most the warehouse can hold. Deliveries beyond it are refused.', min: 1 },
   { key: 'sackWeightKg', label: 'Weight of one sack (kg)', hint: 'Used to show kilogram equivalents.', min: 1 },
-  { key: 'reorderPoint', label: 'Reorder point (sacks)', hint: 'Minimum level that triggers a restock warning. The forecast can raise it, never lower it.', min: 0 },
+  { key: 'reorderPoint', label: 'Reorder point (sacks)', hint: 'Triggers a restock warning. The forecast may raise it, never lower it.', min: 0 },
   { key: 'leadTimeDays', label: 'Delivery lead time (days)', hint: 'Typical time from request to delivery.', min: 1 },
   { key: 'safetyDays', label: 'Safety stock (days of demand)', hint: 'Buffer kept for delays and demand spikes.', min: 0 },
-  { key: 'coverageDays', label: 'Target cover after delivery (days)', hint: 'How many days of demand a restock should add beyond the lead time.', min: 1 },
-  { key: 'spoilageThresholdPct', label: 'Spoilage limit (% of rice handled)', hint: 'A warning appears when spoilage exceeds this share.', min: 0, step: '0.1' },
+  { key: 'coverageDays', label: 'Target cover after delivery (days)', hint: 'Days of demand a restock should add beyond lead time.', min: 1 },
+  { key: 'spoilageThresholdPct', label: 'Spoilage limit (% of rice handled)', hint: 'Warns when spoilage exceeds this share.', min: 0, step: '0.1' },
 ]
 
 function OperatingSettings() {
@@ -65,7 +65,7 @@ function OperatingSettings() {
   }
 
   return (
-    <Card title="Operating parameters" description="These values drive the reorder warnings and the restock suggestions.">
+    <Card title="Operating parameters" description="Drive the reorder warnings and restock suggestions.">
       <form onSubmit={submit} noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map((field) => (
@@ -121,7 +121,7 @@ function BeginningInventory() {
   }
 
   return (
-    <Card title="Beginning inventory" description="The stock in the warehouse on the day BigasTrack starts being used.">
+    <Card title="Beginning inventory" description="Warehouse stock on the day you start using BigasTrack.">
       {recorded ? (
         <p className="text-sm text-slate-600">
           Stock records have started, with {formatNumber(stock.onHand)} sacks on hand. Use a stock adjustment in the ledger to correct the count.
@@ -194,7 +194,7 @@ function Areas() {
   }
 
   return (
-    <Card title="Distribution areas" description="Barangays or sites where rice is distributed." padded={false}>
+    <Card title="Distribution areas" description="Where rice is distributed." padded={false}>
       <form onSubmit={add} noValidate className="flex flex-wrap items-start gap-3 border-b border-slate-200 p-4">
         <div className="min-w-0 flex-1 sm:max-w-sm">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="New area name" aria-label="New area name" className={inputClass(!!error)} />
@@ -209,7 +209,7 @@ function Areas() {
         rows={areas}
         pageSize={10}
         emptyTitle="No areas yet"
-        emptyDescription="Add the barangays or sites you distribute to. They appear when scheduling a distribution."
+        emptyDescription="Add barangays or sites. They appear when scheduling."
         columns={[
           { key: 'name', header: 'Area', sortable: true, className: 'font-medium text-slate-900' },
           { key: 'active', header: 'Status', render: (a) => (a.active === false ? <Badge>Inactive</Badge> : <Badge tone="success">Active</Badge>) },
@@ -292,7 +292,7 @@ function DataTools() {
   const ledgerEmpty = !stock?.lastMovementId
 
   return (
-    <Card title="Data tools" description="For demonstrations and for starting fresh before real use.">
+    <Card title="Data tools" description="For demos and a clean start.">
       <div className="space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-xl text-sm">
@@ -357,7 +357,7 @@ export default function Settings() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Operating parameters, distribution areas and starting stock." />
+      <PageHeader title="Settings" description="Parameters, areas and starting stock." />
       {settingsMissing && (
         <Alert tone="info" className="mb-6">
           Default values are in use until you save these settings for the first time.

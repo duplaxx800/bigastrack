@@ -75,7 +75,7 @@ function CoordinateForm({ busy, error, onSubmit, onClose }) {
       <Field label="Date informed" htmlFor="coordinatedOn" required>
         <input id="coordinatedOn" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass()} />
       </Field>
-      <Field label="Informed" htmlFor="coordinatedWith" required hint="For example, the barangay captain's office or the LGU focal person.">
+      <Field label="Informed" htmlFor="coordinatedWith" required hint="E.g. barangay captain's office or LGU focal person.">
         <input id="coordinatedWith" type="text" value={who} onChange={(e) => setWho(e.target.value)} className={inputClass()} />
       </Field>
       <div className="flex justify-end gap-2">

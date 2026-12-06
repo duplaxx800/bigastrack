@@ -78,6 +78,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Stock on hand"
+          tone="brand"
           value={formatNumber(analysis.onHand)}
           unit="sacks"
           badge={<StatusBadge map={STOCK_STATUS} value={status} />}
@@ -88,13 +89,15 @@ export default function Dashboard() {
 
         <StatCard
           label="Days of stock"
+          tone="sky"
           value={cover.days !== null ? formatNumber(Math.floor(cover.days)) : '—'}
           unit={cover.days !== null ? 'days' : undefined}
-          hint={cover.stockoutDate ? `Runs out around ${formatDate(cover.stockoutDate)} at the forecast pace` : 'Needs a few days of distribution records'}
+          hint={cover.stockoutDate ? `Runs out around ${formatDate(cover.stockoutDate)}` : 'Needs a few days of records'}
         />
 
         <StatCard
           label="Forecast daily demand"
+          tone="violet"
           value={demand.perDay !== null ? formatNumber(demand.perDay) : '—'}
           unit={demand.perDay !== null ? 'sacks/day' : undefined}
           hint={
@@ -108,6 +111,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Deliveries on the way"
+          tone="amber"
           value={formatNumber(inbound.qty)}
           unit="sacks"
           hint={
@@ -121,7 +125,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card
           title="Stock and distribution, last 30 days"
-          description="Closing stock each day against rice distributed"
+          description="Daily closing stock vs. rice distributed"
           className="xl:col-span-2"
         >
           <StockTrendChart rows={rows} reorderPoint={analysis.levels.reorderPoint} capacity={analysis.capacity} />
@@ -143,7 +147,7 @@ export default function Dashboard() {
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card
           title="Open distribution schedules"
-          description="Checked against stock and scheduled deliveries"
+          description="Checked against stock and incoming"
           padded={false}
           actions={
             <LinkButton to="/distribution" size="sm">
@@ -157,7 +161,7 @@ export default function Dashboard() {
             rows={upcoming}
             onRowClick={(row) => navigate(`/distribution/${row.id}`)}
             emptyTitle="No open schedules"
-            emptyDescription="Scheduled distributions appear here until they are completed."
+            emptyDescription="Shown until completed."
             columns={[
               { key: 'date', header: 'Date', render: (r) => formatShortDate(r.date) },
               { key: 'areaName', header: 'Area' },
@@ -187,7 +191,7 @@ export default function Dashboard() {
             rows={recent.data}
             loading={recent.loading}
             emptyTitle="No stock activity yet"
-            emptyDescription="Deliveries, distributions, spoilage and other movements are listed here."
+            emptyDescription="Deliveries, distributions and spoilage are listed here."
             columns={[
               { key: 'date', header: 'Date', render: (r) => formatShortDate(r.date) },
               { key: 'type', header: 'Type', render: (r) => <StatusBadge map={MOVEMENT_TYPES} value={r.type} /> },

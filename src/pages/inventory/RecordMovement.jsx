@@ -16,8 +16,8 @@ import { formatNumber } from '../../utils/format'
 import { hasErrors, isPositiveInt, toInt } from '../../utils/validators'
 
 const TYPES = {
-  spoilage: { label: 'Spoilage', hint: 'Rice that is no longer fit for distribution.' },
-  allocation: { label: 'Other allocation', hint: 'Rice released for a purpose outside the regular distribution schedule.' },
+  spoilage: { label: 'Spoilage', hint: 'Rice no longer fit for distribution.' },
+  allocation: { label: 'Other allocation', hint: 'Rice released outside the regular schedule.' },
   adjustment: { label: 'Stock adjustment', hint: 'Corrects the ledger after a physical count.' },
 }
 
@@ -90,7 +90,7 @@ export default function RecordMovement() {
 
   return (
     <>
-      <PageHeader title="Record movement" description="Deliveries and distributions are recorded from their own pages." backTo="/inventory" backLabel="Back to ledger" />
+      <PageHeader title="Record movement" description="Deliveries and distributions have their own pages." backTo="/inventory" backLabel="Back to ledger" />
 
       <Card className="max-w-2xl">
         <form onSubmit={submit} noValidate className="space-y-4">
@@ -134,12 +134,12 @@ export default function RecordMovement() {
             </Field>
           )}
           {values.type === 'allocation' && (
-            <Field label="Allocated to" htmlFor="recipient" required error={errors.recipient} hint="For example, an LGU relief operation or a feeding program.">
+            <Field label="Allocated to" htmlFor="recipient" required error={errors.recipient} hint="E.g. LGU relief operation or feeding program.">
               <input id="recipient" type="text" value={values.recipient} onChange={set('recipient')} className={inputClass(!!errors.recipient)} />
             </Field>
           )}
           {values.type === 'adjustment' && (
-            <Field label="Reason" htmlFor="reason" required error={errors.reason} hint="For example, variance found during the monthly physical count.">
+            <Field label="Reason" htmlFor="reason" required error={errors.reason} hint="E.g. variance from the monthly count.">
               <input id="reason" type="text" value={values.reason} onChange={set('reason')} className={inputClass(!!errors.reason)} />
             </Field>
           )}

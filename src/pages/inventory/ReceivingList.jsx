@@ -49,7 +49,7 @@ export default function ReceivingList() {
     <>
       <PageHeader
         title="Receiving"
-        description="Check, count and accept rice deliveries from NFA."
+        description="Check, count and accept NFA deliveries."
         actions={
           canReceive && (
             <LinkButton to="/inventory/receiving/new" variant="primary" icon={PackageCheck}>
@@ -61,11 +61,11 @@ export default function ReceivingList() {
 
       {held.length > 0 && (
         <Alert tone="warning" title={`${held.length} ${held.length === 1 ? 'delivery is' : 'deliveries are'} on hold`} className="mb-6">
-          Held deliveries are not part of the stock yet. Open each one to accept an agreed quantity or reject it.
+          Held rice is not in stock yet. Open each to accept or reject.
         </Alert>
       )}
 
-      <Card title="Expected deliveries" description="Approved or scheduled restock requests" padded={false} className="mb-6">
+      <Card title="Expected deliveries" description="Approved or scheduled requests" padded={false} className="mb-6">
         <DataTable
           rowKey="id"
           rows={expected}
@@ -73,7 +73,7 @@ export default function ReceivingList() {
           pageSize={5}
           onRowClick={(row) => navigate(`/supply/${row.id}`)}
           emptyTitle="No deliveries expected"
-          emptyDescription="Deliveries appear here once NFA approves a restock request."
+          emptyDescription="Shown once NFA approves a request."
           columns={[
             { key: 'refNo', header: 'Request', className: 'font-medium text-slate-900' },
             { key: 'qty', header: 'Quantity', align: 'right', render: (r) => formatNumber(r.approvedQty ?? r.requestedQty) },
@@ -126,7 +126,7 @@ export default function ReceivingList() {
           loading={deliveries.loading}
           onRowClick={(row) => navigate(`/inventory/receiving/${row.id}`)}
           emptyTitle={deliveries.data.length === 0 ? 'No deliveries received yet' : 'No reports match the filters'}
-          emptyDescription={deliveries.data.length === 0 ? 'A receiving report is created each time a delivery is checked in.' : 'Try a different search or status.'}
+          emptyDescription={deliveries.data.length === 0 ? 'One report per delivery checked in.' : 'Try a different search or status.'}
           columns={[
             { key: 'refNo', header: 'Receiving no.', className: 'font-medium text-slate-900' },
             { key: 'deliveryDate', header: 'Date', render: (r) => formatDate(r.deliveryDate) },

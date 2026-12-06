@@ -46,7 +46,7 @@ function ApproveForm({ request, busy, error, onSubmit, onClose }) {
       <Field label="Approved quantity (sacks)" htmlFor="approvedQty" required error={invalid} hint={`Requested: ${formatNumber(request.requestedQty)} sacks`}>
         <input id="approvedQty" type="number" min="1" step="1" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={inputClass(!!invalid)} />
       </Field>
-      <Field label="NFA reference" htmlFor="nfaRef" hint="Optional. The approval or control number given by NFA.">
+      <Field label="NFA reference" htmlFor="nfaRef" hint="Optional. NFA approval or control number.">
         <input id="nfaRef" type="text" value={reference} onChange={(e) => setReference(e.target.value)} className={inputClass()} />
       </Field>
       <Field label="Note" htmlFor="approveNote">
@@ -73,7 +73,7 @@ function ScheduleForm({ request, busy, error, onSubmit, onClose }) {
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
       {error && <Alert tone="danger">{error}</Alert>}
-      <Field label="Scheduled delivery date" htmlFor="scheduledDate" required error={invalid} hint="The date the rice is agreed to be withdrawn and delivered.">
+      <Field label="Scheduled delivery date" htmlFor="scheduledDate" required error={invalid} hint="Agreed withdrawal and delivery date.">
         <input id="scheduledDate" type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass(!!invalid)} />
       </Field>
       <div className="flex justify-end gap-2">
@@ -179,7 +179,7 @@ export default function RestockDetail() {
             <StatusBadge map={REQUEST_STATUS} value={status} />
           </span>
         }
-        description="Restock request to the National Food Authority"
+        description="Restock request to NFA"
         backTo="/supply"
         backLabel="Back to requests"
       />
@@ -224,7 +224,7 @@ export default function RestockDetail() {
               pageSize={5}
               onRowClick={(row) => navigate(`/inventory/receiving/${row.id}`)}
               emptyTitle="Nothing received yet"
-              emptyDescription="Receiving reports for this request will be listed here."
+              emptyDescription="Receiving reports appear here."
               columns={[
                 { key: 'refNo', header: 'Receiving no.', className: 'font-medium text-slate-900' },
                 { key: 'deliveryDate', header: 'Date', render: (r) => formatDate(r.deliveryDate) },

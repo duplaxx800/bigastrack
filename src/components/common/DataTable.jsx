@@ -71,14 +71,14 @@ export default function DataTable({
     <div>
       <div className="hidden overflow-x-auto md:block">
         <table className="min-w-full text-sm">
-          <thead className="bg-slate-50 text-xs text-slate-600">
+          <thead className="bg-slate-300 text-xs text-slate-800">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.key}
                   scope="col"
                   aria-sort={sort?.key === column.key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
-                  className={`whitespace-nowrap px-4 py-2.5 font-medium ${alignClass(column.align)} ${column.className || ''}`}
+                  className={`whitespace-nowrap px-4 py-2.5 font-semibold ${alignClass(column.align)} ${column.className || ''}`}
                 >
                   {column.sortable ? (
                     <button type="button" onClick={() => toggleSort(column.key)} className="inline-flex items-center gap-1 hover:text-slate-900">
@@ -97,12 +97,12 @@ export default function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-slate-200">
             {visible.map((row) => (
               <tr
                 key={row[rowKey]}
                 {...rowProps(row)}
-                className={onRowClick ? 'cursor-pointer hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none' : undefined}
+                className={`odd:bg-white even:bg-slate-200 ${onRowClick ? 'cursor-pointer hover:bg-emerald-100 focus-visible:bg-emerald-100 focus-visible:outline-none' : ''}`}
               >
                 {columns.map((column) => (
                   <td key={column.key} className={`px-4 py-3 text-slate-700 ${alignClass(column.align)} ${column.className || ''}`}>
@@ -115,12 +115,12 @@ export default function DataTable({
         </table>
       </div>
 
-      <ul className="divide-y divide-slate-100 md:hidden">
+      <ul className="divide-y divide-slate-200 md:hidden">
         {visible.map((row) => (
           <li
             key={row[rowKey]}
             {...rowProps(row)}
-            className={`px-4 py-3.5 ${onRowClick ? 'cursor-pointer active:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none' : ''}`}
+            className={`px-4 py-3.5 odd:bg-white even:bg-slate-200 ${onRowClick ? 'cursor-pointer active:bg-emerald-100 focus-visible:bg-emerald-100 focus-visible:outline-none' : ''}`}
           >
             <div className="font-medium text-slate-900">{renderCell(titleColumn, row)}</div>
             {detailColumns.length > 0 && (

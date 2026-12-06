@@ -39,7 +39,7 @@ export default function RestockList() {
     <>
       <PageHeader
         title="Restock requests"
-        description="Requests to the National Food Authority, from draft to delivery."
+        description="Requests to NFA, from draft to delivery."
         actions={
           canCreate && (
             <LinkButton to="/supply/new" variant="primary" icon={Plus}>
@@ -73,7 +73,7 @@ export default function RestockList() {
           loading={loading}
           onRowClick={(row) => navigate(`/supply/${row.id}`)}
           emptyTitle={data.length === 0 ? 'No restock requests yet' : 'No requests match the filters'}
-          emptyDescription={data.length === 0 ? 'Create a request when stock approaches the reorder point.' : 'Try a different search or status.'}
+          emptyDescription={data.length === 0 ? 'Create one when stock nears the reorder point.' : 'Try a different search or status.'}
           emptyAction={data.length === 0 && canCreate ? <LinkButton to="/supply/new" variant="primary" icon={Plus}>New request</LinkButton> : undefined}
           columns={[
             { key: 'refNo', header: 'Reference', className: 'font-medium text-slate-900' },

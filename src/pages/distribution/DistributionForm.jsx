@@ -95,7 +95,7 @@ function DistributionFormBody({ existing }) {
 
       {areaOptions.length === 0 ? (
         <Alert tone="warning" title="No distribution areas yet" action={can(profile.role, 'manageSettings') && <LinkButton to="/settings" size="sm">Open settings</LinkButton>}>
-          An administrator needs to add the barangays or areas in Settings before distributions can be scheduled.
+          An administrator must add areas in Settings first.
         </Alert>
       ) : (
         <div className="grid gap-6 xl:grid-cols-3">

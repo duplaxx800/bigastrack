@@ -47,7 +47,7 @@ export default function DistributionList() {
     <>
       <PageHeader
         title="Distribution"
-        description="Schedules, allocations and the rice actually released in each area."
+        description="Schedules, allocations and rice released per area."
         actions={
           canCreate && (
             <LinkButton to="/distribution/new" variant="primary" icon={Plus}>
@@ -89,7 +89,7 @@ export default function DistributionList() {
           loading={loading}
           onRowClick={(row) => navigate(`/distribution/${row.id}`)}
           emptyTitle={data.length === 0 ? 'No distributions scheduled yet' : 'No distributions match the filters'}
-          emptyDescription={data.length === 0 ? 'Schedule a distribution once stock and the area allocation are confirmed.' : 'Try a different search, status or area.'}
+          emptyDescription={data.length === 0 ? 'Schedule one once stock and allocation are confirmed.' : 'Try a different search, status or area.'}
           emptyAction={data.length === 0 && canCreate ? <LinkButton to="/distribution/new" variant="primary" icon={Plus}>Schedule distribution</LinkButton> : undefined}
           columns={[
             { key: 'refNo', header: 'Reference', className: 'font-medium text-slate-900' },

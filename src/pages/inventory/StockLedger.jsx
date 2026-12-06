@@ -45,7 +45,7 @@ export default function StockLedger() {
     <>
       <PageHeader
         title="Stock ledger"
-        description="Every movement of rice in and out of the warehouse. Entries cannot be edited, so corrections are recorded as adjustments."
+        description="All rice movements. Entries are final; fix mistakes with an adjustment."
         actions={
           can(profile.role, 'manageInventory') && (
             <LinkButton to="/inventory/record" variant="primary" icon={Plus}>
@@ -91,7 +91,7 @@ export default function StockLedger() {
           loading={loading}
           pageSize={15}
           emptyTitle={data.length === 0 ? 'No stock movements yet' : 'No movements match the filters'}
-          emptyDescription={data.length === 0 ? 'Record the beginning inventory in Settings, then receive deliveries and record distributions.' : 'Try a different search or type.'}
+          emptyDescription={data.length === 0 ? 'Record the beginning inventory in Settings first.' : 'Try a different search or type.'}
           columns={[
             { key: 'date', header: 'Date', render: (r) => formatDate(r.date) },
             { key: 'type', header: 'Type', render: (r) => <StatusBadge map={MOVEMENT_TYPES} value={r.type} /> },

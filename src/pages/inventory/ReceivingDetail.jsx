@@ -64,7 +64,7 @@ function ResolvePanel({ delivery }) {
   }
 
   return (
-    <Card title="Resolve this delivery" description="Decide what happens to the rice that was put on hold.">
+    <Card title="Resolve this delivery" description="Accept or reject the held rice.">
       <form onSubmit={submit} noValidate className="space-y-4">
         {formError && <Alert tone="danger">{formError}</Alert>}
         <fieldset className="space-y-2 text-sm text-slate-700">
