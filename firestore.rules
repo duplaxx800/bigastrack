@@ -1,0 +1,133 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- helpers ------------------------------------------------------
+
+    function me() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // True when the signed-in user has an active profile with one of these roles.
+    function hasRole(roles) {
+      let profile = me();
+      return request.auth != null && profile.active == true && profile.role in roles;
+    }
+
+    function isStaff() {
+      return hasRole(['admin', 'inventory', 'distribution']);
+    }
+
+    function summaryPath() {
+      return /databases/$(database)/documents/stock/summary;
+    }
+
+    function movementPath(id) {
+      return /databases/$(database)/documents/stockMovements/$(id);
+    }
+
+    function validMovement(d) {
+      return d.type in ['opening', 'delivery', 'distribution', 'allocation', 'spoilage', 'adjustment']
+        && d.delta is int && d.delta != 0
+        && d.balanceAfter is int && d.balanceAfter >= 0
+        && d.date is string && d.date.size() == 10;
+    }
+
+    function roleCanRecord(type) {
+      return (type == 'distribution' && hasRole(['distribution']))
+        || (type in ['delivery', 'allocation', 'spoilage', 'adjustment'] && hasRole(['inventory']));
+    }
+
+    // The stock total must move by exactly the amount of the ledger entry.
+    function totalMatches(delta) {
+      return getAfter(summaryPath()).data.onHand == get(summaryPath()).data.onHand + delta;
+    }
+
+    // ---- users --------------------------------------------------------
+
+    match /users/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || hasRole(['admin']));
+      allow list: if hasRole(['admin']);
+      allow create, update: if hasRole(['admin'])
+        && request.resource.data.role in ['admin', 'inventory', 'distribution']
+        && request.resource.data.active is bool
+        && request.resource.data.name is string
+        && request.resource.data.email is string;
+      allow delete: if false;
+    }
+
+    // ---- reference data -----------------------------------------------
+
+    match /settings/{id} {
+      allow read: if isStaff();
+      allow write: if hasRole(['admin'])
+        && request.resource.data.capacity is number && request.resource.data.capacity > 0;
+    }
+
+    match /areas/{id} {
+      allow read: if isStaff();
+      allow create, update: if hasRole(['admin'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0;
+      allow delete: if hasRole(['admin']);
+    }
+
+    match /counters/{id} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.n is int;
+      allow delete: if hasRole(['admin']);
+    }
+
+    // ---- stock --------------------------------------------------------
+
+    match /stock/summary {
+      allow read: if isStaff();
+      allow create: if hasRole(['admin']) && request.resource.data.onHand is int;
+      allow update: if hasRole(['admin'])
+        || (isStaff()
+            && request.resource.data.onHand is int
+            && request.resource.data.onHand >= 0
+            && request.resource.data.lastMovementId is string
+            && existsAfter(movementPath(request.resource.data.lastMovementId))
+            && getAfter(movementPath(request.resource.data.lastMovementId)).data.balanceAfter == request.resource.data.onHand);
+    }
+
+    // The ledger is append-only. Staff can only add entries that match their role
+    // and that move the stock total by exactly the entry's amount.
+    match /stockMovements/{id} {
+      allow read: if isStaff();
+      allow create: if validMovement(request.resource.data)
+        && (hasRole(['admin'])
+            || (roleCanRecord(request.resource.data.type) && totalMatches(request.resource.data.delta)));
+      allow update: if false;
+      allow delete: if hasRole(['admin']);
+    }
+
+    match /dailyStats/{date} {
+      allow read: if isStaff();
+      allow create, update: if isStaff() && request.resource.data.date is string;
+      allow delete: if hasRole(['admin']);
+    }
+
+    // ---- supply, receiving, distribution ------------------------------
+
+    match /restockRequests/{id} {
+      allow read: if isStaff();
+      allow create, update: if hasRole(['admin', 'inventory']);
+      allow delete: if hasRole(['admin'])
+        || (hasRole(['inventory']) && resource.data.status == 'draft');
+    }
+
+    match /deliveries/{id} {
+      allow read: if isStaff();
+      allow create, update: if hasRole(['admin', 'inventory']);
+      allow delete: if hasRole(['admin']);
+    }
+
+    match /distributions/{id} {
+      allow read: if isStaff();
+      allow create, update: if hasRole(['admin', 'distribution']);
+      allow delete: if hasRole(['admin']);
+    }
+  }
+}
