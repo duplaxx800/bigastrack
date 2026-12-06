@@ -122,7 +122,7 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      <div className="mt-6 grid gap-6 xl:grid-cols-3 xl:items-start">
         <Card
           title="Stock and distribution, last 30 days"
           description="Daily closing stock vs. rice distributed"
@@ -140,7 +140,7 @@ export default function Dashboard() {
             </LinkButton>
           }
         >
-          <RecommendationList items={analysis.recommendations} limit={4} />
+          <RecommendationList items={analysis.recommendations} limit={3} />
         </Card>
       </div>
 
