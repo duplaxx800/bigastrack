@@ -1,9 +1,10 @@
+const CARD = 'border-[#CFE0D6] bg-[#F1F6F3]'
 const TONES = {
   neutral: { card: 'border-slate-200 bg-white', bar: 'bg-slate-300', label: 'text-slate-500' },
-  brand: { card: 'border-emerald-200 bg-emerald-50', bar: 'bg-emerald-600', label: 'text-emerald-800' },
-  sky: { card: 'border-sky-200 bg-sky-50', bar: 'bg-sky-600', label: 'text-sky-800' },
-  violet: { card: 'border-violet-200 bg-violet-50', bar: 'bg-violet-600', label: 'text-violet-800' },
-  amber: { card: 'border-amber-200 bg-amber-50', bar: 'bg-amber-500', label: 'text-amber-800' },
+  deep: { card: CARD, bar: 'bg-[#047857]', label: 'text-[#065F46]' },
+  mid: { card: CARD, bar: 'bg-[#34A07A]', label: 'text-[#065F46]' },
+  soft: { card: CARD, bar: 'bg-[#6BBF9F]', label: 'text-[#065F46]' },
+  pale: { card: CARD, bar: 'bg-[#A9D8C4]', label: 'text-[#065F46]' },
 }
 
 export default function StatCard({ label, value, unit, hint, badge, tone = 'neutral', children }) {

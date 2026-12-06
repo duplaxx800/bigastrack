@@ -56,10 +56,11 @@ export default function StockLedger() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Stock on hand" value={formatNumber(stock?.onHand ?? 0)} unit="sacks" hint={`${capacityUsed}% of ${formatNumber(settings.capacity)}-sack capacity`} />
-        <StatCard label="Received, last 30 days" value={series.data ? formatNumber(sumOf(last30, 'delivered')) : '—'} unit="sacks" />
-        <StatCard label="Distributed, last 30 days" value={series.data ? formatNumber(sumOf(last30, 'distributed')) : '—'} unit="sacks" />
+        <StatCard tone="deep" label="Stock on hand" value={formatNumber(stock?.onHand ?? 0)} unit="sacks" hint={`${capacityUsed}% of ${formatNumber(settings.capacity)}-sack capacity`} />
+        <StatCard tone="mid" label="Received, last 30 days" value={series.data ? formatNumber(sumOf(last30, 'delivered')) : '—'} unit="sacks" />
+        <StatCard tone="soft" label="Distributed, last 30 days" value={series.data ? formatNumber(sumOf(last30, 'distributed')) : '—'} unit="sacks" />
         <StatCard
+          tone="pale"
           label="Spoilage and allocations, last 30 days"
           value={series.data ? formatNumber(sumOf(last30, 'spoilage') + sumOf(last30, 'allocated')) : '—'}
           unit="sacks"

@@ -2,10 +2,10 @@ import { CircleAlert, CircleCheck, Info, TriangleAlert } from '../common/icons'
 import LinkButton from '../common/LinkButton'
 
 const SEVERITY = {
-  critical: { icon: CircleAlert, className: 'text-red-600', row: 'border-red-200 bg-red-50' },
-  warning: { icon: TriangleAlert, className: 'text-amber-600', row: 'border-amber-200 bg-amber-50' },
-  info: { icon: Info, className: 'text-sky-600', row: 'border-sky-200 bg-sky-50' },
-  success: { icon: CircleCheck, className: 'text-brand-600', row: 'border-emerald-200 bg-emerald-50' },
+  critical: { icon: CircleAlert, className: 'text-red-600', row: 'border-[#E8C9C5] bg-[#FBF1F0]' },
+  warning: { icon: TriangleAlert, className: 'text-amber-600', row: 'border-[#EADBB5] bg-[#FBF6EA]' },
+  info: { icon: Info, className: 'text-sky-600', row: 'border-[#D3DEE3] bg-[#F1F5F7]' },
+  success: { icon: CircleCheck, className: 'text-brand-600', row: 'border-[#CFE0D6] bg-[#F1F6F3]' },
 }
 
 export default function RecommendationList({ items, limit }) {

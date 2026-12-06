@@ -78,7 +78,7 @@ export default function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Stock on hand"
-          tone="brand"
+          tone="deep"
           value={formatNumber(analysis.onHand)}
           unit="sacks"
           badge={<StatusBadge map={STOCK_STATUS} value={status} />}
@@ -89,7 +89,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Days of stock"
-          tone="sky"
+          tone="mid"
           value={cover.days !== null ? formatNumber(Math.floor(cover.days)) : '—'}
           unit={cover.days !== null ? 'days' : undefined}
           hint={cover.stockoutDate ? `Runs out around ${formatDate(cover.stockoutDate)}` : 'Needs a few days of records'}
@@ -97,7 +97,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Forecast daily demand"
-          tone="violet"
+          tone="soft"
           value={demand.perDay !== null ? formatNumber(demand.perDay) : '—'}
           unit={demand.perDay !== null ? 'sacks/day' : undefined}
           hint={
@@ -111,7 +111,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Deliveries on the way"
-          tone="amber"
+          tone="pale"
           value={formatNumber(inbound.qty)}
           unit="sacks"
           hint={
