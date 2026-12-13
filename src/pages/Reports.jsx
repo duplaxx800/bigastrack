@@ -13,6 +13,7 @@ import { CircleCheck, FileSpreadsheet, FileText } from '../components/common/ico
 import { DELIVERY_STATUS, DISTRIBUTION_STATUS } from '../constants/status'
 import { useAuth } from '../hooks/useAuth'
 import useDailySeries from '../hooks/useDailySeries'
+import useViewDate from '../hooks/useViewDate'
 import { useAsyncData } from '../hooks/useFirestore'
 import useToast from '../hooks/useToast'
 import { deliveriesInRangeQuery } from '../services/firestore/receiving'
@@ -37,8 +38,7 @@ const PRESETS = [
   { value: 'custom', label: 'Custom range' },
 ]
 
-function resolvePeriod(preset, custom) {
-  const now = today()
+function resolvePeriod(preset, custom, now) {
   if (preset === 'month') return { from: startOfMonth(now), to: now }
   if (preset === 'last_month') {
     const previous = addDays(startOfMonth(now), -1)
@@ -80,7 +80,7 @@ function ExportButtons({ disabled, onExcel, onPdf }) {
 
 function InventoryReport({ from, to, periodLabel }) {
   const { profile } = useAuth()
-  const { data, error, loading } = useDailySeries(from)
+  const { data, error, loading } = useDailySeries(from, today())
 
   const report = useMemo(() => {
     if (!data) return null
@@ -226,7 +226,7 @@ function InventoryReport({ from, to, periodLabel }) {
 
 function DistributionReport({ from, to, periodLabel }) {
   const { profile } = useAuth()
-  const series = useDailySeries(from)
+  const series = useDailySeries(from, today())
   const loadList = useCallback(() => fetchAll(distributionsInRangeQuery(from, to)), [from, to])
   const list = useAsyncData(loadList)
 
@@ -464,7 +464,8 @@ export default function Reports() {
   const [preset, setPreset] = useState('month')
   const [custom, setCustom] = useState({ from: startOfMonth(today()), to: today() })
 
-  const period = resolvePeriod(preset, custom)
+  const { viewDate } = useViewDate()
+  const period = resolvePeriod(preset, custom, viewDate)
   const problem =
     !period.from || !period.to
       ? 'Choose both dates.'

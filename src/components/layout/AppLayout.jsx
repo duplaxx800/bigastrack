@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { DataProvider } from '../../context/DataProvider'
 import useAppData from '../../hooks/useAppData'
+import useViewDate from '../../hooks/useViewDate'
+import { formatDate } from '../../utils/dates'
 import Alert from '../common/Alert'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
@@ -26,6 +28,19 @@ function SetupNotice() {
     )
   }
   return null
+}
+
+function ViewDateNotice() {
+  const { viewDate, isPast, setViewDate } = useViewDate()
+  if (!isPast) return null
+  return (
+    <Alert tone="info" className="mb-6">
+      Viewing records as of {formatDate(viewDate)}. The dashboard, charts, analysis and report periods follow this date.{' '}
+      <button type="button" onClick={() => setViewDate('')} className="font-medium underline">
+        Back to today
+      </button>
+    </Alert>
+  )
 }
 
 function Shell() {
@@ -56,6 +71,7 @@ function Shell() {
       <Topbar onMenu={() => setMenuOpen(true)} />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <SetupNotice />
+        <ViewDateNotice />
         <Outlet />
       </main>
     </div>

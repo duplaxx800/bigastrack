@@ -14,9 +14,10 @@ import { MOVEMENT_TYPES } from '../../constants/status'
 import { useAuth } from '../../hooks/useAuth'
 import useAppData from '../../hooks/useAppData'
 import useDailySeries from '../../hooks/useDailySeries'
+import useViewDate from '../../hooks/useViewDate'
 import { useLiveQuery } from '../../hooks/useFirestore'
 import { ledgerQuery } from '../../services/firestore/stock'
-import { addDays, formatDate, today } from '../../utils/dates'
+import { addDays, formatDate } from '../../utils/dates'
 import { formatNumber, formatSigned } from '../../utils/format'
 
 const sumOf = (rows, key) => rows.reduce((total, row) => total + row[key], 0)
@@ -25,7 +26,8 @@ export default function StockLedger() {
   const { profile } = useAuth()
   const { stock, settings } = useAppData()
   const { data, loading, error } = useLiveQuery(ledgerQuery)
-  const series = useDailySeries(addDays(today(), -29))
+  const { viewDate } = useViewDate()
+  const series = useDailySeries(addDays(viewDate, -29))
   const [type, setType] = useState('all')
   const [search, setSearch] = useState('')
 

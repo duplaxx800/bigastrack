@@ -7,6 +7,7 @@ import { formatNumber } from '../../utils/format'
 import Badge from '../common/Badge'
 import Button from '../common/Button'
 import { LogOut, Menu } from '../common/icons'
+import ViewDatePicker from './ViewDatePicker'
 
 function StockChip() {
   const { stock, settings, loading } = useAppData()
@@ -39,6 +40,7 @@ export default function Topbar({ onMenu }) {
       <div className="hidden lg:block" />
 
       <div className="flex shrink-0 items-center gap-3 sm:gap-4">
+        <ViewDatePicker />
         <StockChip />
         <div className="hidden text-right leading-tight sm:block">
           <p className="text-sm font-medium text-slate-900">{profile.name}</p>

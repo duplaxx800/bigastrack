@@ -1,10 +1,8 @@
-import { useState } from 'react'
 import Alert from '../components/common/Alert'
 import Badge, { StatusBadge } from '../components/common/Badge'
 import Card from '../components/common/Card'
 import DataTable from '../components/common/DataTable'
 import LinkButton from '../components/common/LinkButton'
-import { inputClass } from '../components/common/fieldStyles'
 import PageHeader from '../components/common/PageHeader'
 import { PageLoader } from '../components/common/Spinner'
 import { Minus, TrendingDown, TrendingUp } from '../components/common/icons'
@@ -16,7 +14,7 @@ import { STOCK_STATUS } from '../constants/status'
 import { useAuth } from '../hooks/useAuth'
 import useAnalysis from '../hooks/useAnalysis'
 import useAppData from '../hooks/useAppData'
-import { formatDate, today } from '../utils/dates'
+import { formatDate } from '../utils/dates'
 import { formatNumber, formatPercent } from '../utils/format'
 
 const CONFIDENCE = {
@@ -55,8 +53,7 @@ function Trend({ value }) {
 export default function DecisionSupport() {
   const { profile } = useAuth()
   const { settings } = useAppData()
-  const [asOf, setAsOf] = useState('')
-  const { analysis: a, loading, error } = useAnalysis(asOf || null)
+  const { analysis: a, loading, error } = useAnalysis()
 
   if (error) {
     return (
@@ -80,10 +77,6 @@ export default function DecisionSupport() {
         description="Forecasts and recommendations from your records."
         actions={
           <>
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              As of
-              <input type="date" value={asOf || today()} max={today()} onChange={(e) => setAsOf(e.target.value === today() ? '' : e.target.value)} className={`${inputClass()} w-auto py-1`} />
-            </label>
             <Badge tone={confidence.tone}>{confidence.label}</Badge>
             <span className="text-sm text-slate-500">{formatNumber(a.historyDays)} days of records</span>
           </>

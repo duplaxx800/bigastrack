@@ -3,7 +3,8 @@ import { openDistributionsQuery } from '../services/firestore/distribution'
 import { openRequestsQuery } from '../services/firestore/supply'
 import { fetchDailyStats } from '../services/firestore/stock'
 import { analyze, buildSeries } from '../utils/dss'
-import { addDays, today } from '../utils/dates'
+import { addDays } from '../utils/dates'
+import useViewDate from './useViewDate'
 import useAppData from './useAppData'
 import { useAsyncData, useLiveQuery } from './useFirestore'
 
@@ -11,15 +12,13 @@ export const HISTORY_DAYS = 120
 
 // Combines live stock, open requests and open schedules with the recorded
 // daily totals and runs the decision support analysis.
-export default function useAnalysis(asOf = null) {
+export default function useAnalysis() {
   const { settings, stock, loading: appLoading } = useAppData()
   const requests = useLiveQuery(openRequestsQuery)
   const distributions = useLiveQuery(openDistributionsQuery)
 
-  const realToday = useMemo(() => today(), [])
-  // A past date shows the analysis as it stood then (open requests and schedules are not replayed).
-  const todayValue = asOf && asOf < realToday ? asOf : realToday
-  const isPast = todayValue !== realToday
+  // A past view date shows the analysis as it stood then (open requests and schedules are not replayed).
+  const { viewDate: todayValue, isPast } = useViewDate()
   const from = addDays(todayValue, -(HISTORY_DAYS - 1))
   const version = stock?.lastMovementId ?? ''
   const loader = useCallback(() => fetchDailyStats(from, version), [from, version])

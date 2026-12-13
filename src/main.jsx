@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
+import { ViewDateProvider } from './context/ViewDateProvider.jsx'
 import { ToastProvider } from './context/ToastProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-          <App />
+          <ViewDateProvider>
+            <App />
+          </ViewDateProvider>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
