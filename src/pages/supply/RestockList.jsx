@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../../components/common/Alert'
-import { StatusBadge } from '../../components/common/Badge'
+import { DueStatusBadge } from '../../components/common/Badge'
 import Card from '../../components/common/Card'
 import DataTable from '../../components/common/DataTable'
 import { inputClass } from '../../components/common/fieldStyles'
@@ -82,7 +82,7 @@ export default function RestockList() {
             { key: 'requestedQty', header: 'Requested', align: 'right', render: (r) => formatNumber(r.requestedQty) },
             { key: 'approvedQty', header: 'Approved', align: 'right', render: (r) => (r.approvedQty ? formatNumber(r.approvedQty) : '—') },
             { key: 'scheduledDate', header: 'Delivery date', render: (r) => formatDate(r.scheduledDate) },
-            { key: 'status', header: 'Status', render: (r) => <StatusBadge map={REQUEST_STATUS} value={r.status} /> },
+            { key: 'status', header: 'Status', render: (r) => <DueStatusBadge map={REQUEST_STATUS} value={r.status} dueDate={r.scheduledDate} dueStatuses={['scheduled']} /> },
           ]}
         />
       </Card>

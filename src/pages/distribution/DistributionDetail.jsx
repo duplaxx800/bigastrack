@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Alert from '../../components/common/Alert'
-import Badge, { StatusBadge } from '../../components/common/Badge'
+import Badge, { DueStatusBadge } from '../../components/common/Badge'
 import Button from '../../components/common/Button'
 import Card from '../../components/common/Card'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
@@ -214,7 +214,7 @@ export default function DistributionDetail() {
         title={
           <span className="inline-flex flex-wrap items-center gap-3">
             {distribution.refNo}
-            <StatusBadge map={DISTRIBUTION_STATUS} value={distribution.status} />
+            <DueStatusBadge map={DISTRIBUTION_STATUS} value={distribution.status} dueDate={distribution.date} dueStatuses={OPEN_DISTRIBUTION_STATUSES} />
           </span>
         }
         description={`${distribution.areaName}, ${formatDate(distribution.date)}`}

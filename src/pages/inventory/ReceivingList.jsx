@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../../components/common/Alert'
-import Badge, { StatusBadge } from '../../components/common/Badge'
+import { DueStatusBadge, StatusBadge } from '../../components/common/Badge'
 import Card from '../../components/common/Card'
 import DataTable from '../../components/common/DataTable'
 import { inputClass } from '../../components/common/fieldStyles'
@@ -15,7 +15,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useLiveQuery } from '../../hooks/useFirestore'
 import { recentDeliveriesQuery } from '../../services/firestore/receiving'
 import { openRequestsQuery } from '../../services/firestore/supply'
-import { formatDate, today } from '../../utils/dates'
+import { formatDate } from '../../utils/dates'
 import { formatNumber } from '../../utils/format'
 
 export default function ReceivingList() {
@@ -84,13 +84,12 @@ export default function ReceivingList() {
                 r.scheduledDate ? (
                   <span className="inline-flex items-center gap-2">
                     {formatDate(r.scheduledDate)}
-                    {r.scheduledDate < today() && <Badge tone="warning">Overdue</Badge>}
                   </span>
                 ) : (
                   'Not scheduled'
                 ),
             },
-            { key: 'status', header: 'Status', render: (r) => <StatusBadge map={REQUEST_STATUS} value={r.status} /> },
+            { key: 'status', header: 'Status', render: (r) => <DueStatusBadge map={REQUEST_STATUS} value={r.status} dueDate={r.scheduledDate} dueStatuses={['scheduled']} /> },
             {
               key: 'action',
               header: '',

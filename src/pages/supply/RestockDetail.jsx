@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Alert from '../../components/common/Alert'
-import { StatusBadge } from '../../components/common/Badge'
+import { DueStatusBadge } from '../../components/common/Badge'
 import Button from '../../components/common/Button'
 import Card from '../../components/common/Card'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
@@ -176,7 +176,7 @@ export default function RestockDetail() {
         title={
           <span className="inline-flex flex-wrap items-center gap-3">
             {request.refNo}
-            <StatusBadge map={REQUEST_STATUS} value={status} />
+            <DueStatusBadge map={REQUEST_STATUS} value={status} dueDate={request.scheduledDate} dueStatuses={['scheduled']} />
           </span>
         }
         description="Restock request to NFA"

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Alert from '../../components/common/Alert'
-import Badge, { StatusBadge } from '../../components/common/Badge'
+import Badge, { DueStatusBadge } from '../../components/common/Badge'
 import Card from '../../components/common/Card'
 import DataTable from '../../components/common/DataTable'
 import { inputClass } from '../../components/common/fieldStyles'
@@ -10,7 +10,7 @@ import PageHeader from '../../components/common/PageHeader'
 import SearchInput from '../../components/common/SearchInput'
 import { Plus } from '../../components/common/icons'
 import { can } from '../../constants/roles'
-import { DISTRIBUTION_STATUS } from '../../constants/status'
+import { DISTRIBUTION_STATUS, OPEN_DISTRIBUTION_STATUSES } from '../../constants/status'
 import { useAuth } from '../../hooks/useAuth'
 import useAllocationCheck from '../../hooks/useAllocationCheck'
 import useAppData from '../../hooks/useAppData'
@@ -97,7 +97,7 @@ export default function DistributionList() {
             { key: 'areaName', header: 'Area' },
             { key: 'allocatedQty', header: 'Allocated', align: 'right', render: (r) => formatNumber(r.allocatedQty) },
             { key: 'releasedQty', header: 'Released', align: 'right', render: (r) => (r.releasedQty ? formatNumber(r.releasedQty) : '—') },
-            { key: 'status', header: 'Status', render: (r) => <StatusBadge map={DISTRIBUTION_STATUS} value={r.status} /> },
+            { key: 'status', header: 'Status', render: (r) => <DueStatusBadge map={DISTRIBUTION_STATUS} value={r.status} dueDate={r.date} dueStatuses={OPEN_DISTRIBUTION_STATUSES} /> },
             {
               key: 'check',
               header: 'Stock check',

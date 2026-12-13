@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import Alert from '../components/common/Alert'
-import Badge, { StatusBadge } from '../components/common/Badge'
+import Badge, { DueStatusBadge, StatusBadge } from '../components/common/Badge'
 import Card from '../components/common/Card'
 import DataTable from '../components/common/DataTable'
 import LinkButton from '../components/common/LinkButton'
@@ -12,7 +12,7 @@ import { ClipboardList, PackageCheck, MapPin } from '../components/common/icons'
 import StockTrendChart from '../components/charts/StockTrendChart'
 import RecommendationList from '../components/dss/RecommendationList'
 import { can } from '../constants/roles'
-import { DISTRIBUTION_STATUS, MOVEMENT_TYPES, STOCK_STATUS } from '../constants/status'
+import { DISTRIBUTION_STATUS, MOVEMENT_TYPES, OPEN_DISTRIBUTION_STATUSES, STOCK_STATUS } from '../constants/status'
 import { useAuth } from '../hooks/useAuth'
 import useAnalysis from '../hooks/useAnalysis'
 import useAppData from '../hooks/useAppData'
@@ -166,7 +166,7 @@ export default function Dashboard() {
               { key: 'date', header: 'Date', render: (r) => formatShortDate(r.date) },
               { key: 'areaName', header: 'Area' },
               { key: 'allocatedQty', header: 'Allocated', align: 'right', render: (r) => formatNumber(r.allocatedQty) },
-              { key: 'status', header: 'Status', render: (r) => <StatusBadge map={DISTRIBUTION_STATUS} value={r.status} /> },
+              { key: 'status', header: 'Status', render: (r) => <DueStatusBadge map={DISTRIBUTION_STATUS} value={r.status} dueDate={r.date} dueStatuses={OPEN_DISTRIBUTION_STATUSES} /> },
               {
                 key: 'check',
                 header: 'Stock check',
