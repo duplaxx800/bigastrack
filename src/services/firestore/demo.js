@@ -8,7 +8,7 @@ import { col, ref, stockRef } from './refs'
 const BATCH_SIZE = 10
 const PARALLEL_BATCHES = 4
 
-async function runInBatches(operations, onProgress) {
+export async function runInBatches(operations, onProgress) {
   const queue = []
   for (let i = 0; i < operations.length; i += BATCH_SIZE) queue.push(operations.slice(i, i + BATCH_SIZE))
   let done = 0

@@ -14,6 +14,7 @@ import useAppData from '../hooks/useAppData'
 import useToast from '../hooks/useToast'
 import { createArea, updateArea } from '../services/firestore/areas'
 import { assertCanSeed, resetOperationalData, seedDemoData } from '../services/firestore/demo'
+import { importHistoricalData } from '../services/firestore/historical'
 import { saveSettings } from '../services/firestore/settings'
 import { recordMovement } from '../services/firestore/stock'
 import { today } from '../utils/dates'
@@ -272,7 +273,11 @@ function DataTools() {
     setError('')
     setProgress(0)
     try {
-      if (mode === 'seed') {
+      if (mode === 'history') {
+        assertCanSeed(stock)
+        await importHistoricalData({ user: actor, onProgress: setProgress })
+        toast.success('FTI 2025 records imported.')
+      } else if (mode === 'seed') {
         assertCanSeed(stock)
         await seedDemoData({ capacity: settings.capacity, user: actor, onProgress: setProgress })
         toast.success('Demonstration data loaded.')
@@ -295,6 +300,19 @@ function DataTools() {
     <Card title="Data tools" description="For demos and a clean start.">
       <div className="space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-xl text-sm">
+            <p className="font-medium text-slate-900">Import FTI 2025 records</p>
+            <p className="mt-1 text-slate-600">
+              Loads FTI's real 2025 monthly inventory and the allocation of 27 areas. The record has no daily dates, so each month is spread over its operating days.
+            </p>
+            {!ledgerEmpty && <p className="mt-1 text-slate-500">Available only while the ledger is empty.</p>}
+          </div>
+          <Button icon={Database} disabled={!ledgerEmpty} onClick={() => setMode('history')}>
+            Import 2025 records
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-start justify-between gap-4 border-t border-slate-100 pt-5">
           <div className="max-w-xl text-sm">
             <p className="font-medium text-slate-900">Load demonstration data</p>
             <p className="mt-1 text-slate-600">
@@ -319,6 +337,19 @@ function DataTools() {
           </Button>
         </div>
       </div>
+
+      <Modal open={mode === 'history'} title="Import FTI 2025 records" onClose={close} size="sm">
+        <div className="space-y-4 text-sm text-slate-600">
+          <Alert tone="info">Monthly totals are exact. The day of each delivery and trip is estimated, and these records are marked that way.</Alert>
+          <p>This writes about 1,300 records and ends at 181 sacks on hand (31 Dec 2025).</p>
+          {error && <Alert tone="danger">{error}</Alert>}
+          {busy && <progress className="h-2 w-full accent-brand-700" value={progress} max={1} />}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={close} disabled={busy}>Cancel</Button>
+            <Button onClick={run} loading={busy}>Import</Button>
+          </div>
+        </div>
+      </Modal>
 
       <Modal open={mode === 'seed'} title="Load demonstration data" onClose={close} size="sm">
         <div className="space-y-4 text-sm text-slate-600">
