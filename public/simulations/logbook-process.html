@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FTI current process (logbooks) · 3D simulation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a;background:#f6f1e7;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;background:#fff;border-bottom:1px solid #e7dcc4;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;color:#78350f}header small{color:#64748b}
+.day{margin-left:auto;text-align:right}.day b{display:block;font-size:15px}.day span{font-size:12px;color:#64748b}
+#bar{height:3px;background:#b45309;width:0;transition:width .4s}.barw{height:3px;background:#e7dcc4}
+main{flex:1;display:flex;min-height:0}
+.stage{flex:1;position:relative;min-width:0;display:flex;flex-direction:column}
+.view{position:relative;flex:1;min-height:0}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.kpis{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.kpi{background:rgba(255,255,255,.94);border:1px solid #ead9b6;border-left:4px solid #b45309;border-radius:8px;padding:6px 10px;min-width:104px}
+.kpi:nth-child(2){border-left-color:#d97706}.kpi:nth-child(3){border-left-color:#f59e0b}.kpi:nth-child(4){border-left-color:#fcd34d}
+.kpi b{display:block;font-size:11px;color:#78350f;font-weight:600}.kpi span{font-size:20px;font-weight:700}.kpi .pill{font-size:13px}.kpi i{font-size:11px;font-weight:400;color:#64748b;font-style:normal}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}.pill.ok{background:#fde8c0;color:#78350f}.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#fee2e2;color:#991b1b}.pill.idle{background:#e2e8f0;color:#475569}
+.cap{position:absolute;left:12px;right:12px;bottom:10px;background:rgba(15,23,42,.84);color:#fff;border-radius:10px;padding:8px 14px;pointer-events:none}
+.cap #step{font-size:11px;color:#fcd34d;text-transform:uppercase;letter-spacing:.04em;min-height:14px}.cap #subtitle{font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#fff;border-top:1px solid #e7dcc4}
+button{font:inherit;font-size:13px;border:1px solid #d6c39a;background:#fff;border-radius:8px;padding:6px 11px;cursor:pointer;color:#78350f}
+button.on{background:#b45309;color:#fff;border-color:#b45309}button:hover{background:#fef3c7}button.on:hover{background:#78350f}
+.ctl .sep{width:1px;height:22px;background:#d6c39a;margin:0 4px}.ctl label{font-size:12px;padding:5px 8px}
+aside{width:380px;max-width:42vw;background:#fff;border-left:1px solid #e7dcc4;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.card{border:1px solid #e7dcc4;border-radius:10px;background:#fff}.card h2{font-size:12px;margin:0;padding:8px 12px;border-bottom:1px solid #efe6d1;color:#78350f;text-transform:uppercase;letter-spacing:.04em;background:#fbf7ee;border-radius:10px 10px 0 0}
+.card .in{padding:10px 12px;font-size:13px}
+#scrTitle{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}.chip{font-size:11px;padding:2px 8px;border-radius:99px;background:#eef2f0;color:#64748b}.chip.done{background:#fde8c0;color:#78350f}.chip.now{background:#b45309;color:#fff;font-weight:600}
+dl{margin:0 0 6px}dl div{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f1ead8}dt{color:#64748b}dd{margin:0;font-weight:600}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.mini{border:1px solid #ead9b6;border-left:4px solid;border-radius:6px;background:#fbf6ec;padding:5px 8px}.mini b{display:block;font-size:10.5px;color:#78350f}.mini span{font-size:16px;font-weight:700}.mini i{font-size:10px;color:#64748b;font-style:normal;font-weight:400}
+.mini.deep{border-left-color:#b45309}.mini.mid{border-left-color:#d97706}.mini.soft{border-left-color:#f59e0b}.mini.pale{border-left-color:#fcd34d}
+.reco{border-radius:8px;padding:8px 10px;margin-top:6px;border:1px solid}.reco.ok{background:#fbf6ec;border-color:#ead9b6}.reco.warn{background:#fbf6ea;border-color:#eadbb5}.reco.bad{background:#fbf1f0;border-color:#e8c9c5}.reco.idle{background:#f1f5f7;border-color:#d3dee3}
+.checks{list-style:none;margin:6px 0;padding:0}.checks li{padding:2px 0;color:#64748b}.checks li.yes{color:#78350f}.checks li.no{color:#991b1b;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:#64748b;font-weight:600;padding:4px}td{padding:4px}.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:nth-child(odd){background:#f3f5f4}tbody tr:nth-child(even){background:#fff}
+tr.delivery .num:nth-last-child(2){color:#b45309}tr.distribution .num:nth-last-child(2),tr.allocation .num:nth-last-child(2){color:#334155}tr.spoilage .num:nth-last-child(2){color:#b91c1c}
+.sum th,.sum td{border-bottom:1px solid #eef2f0}.sum{margin-bottom:8px}
+small{color:#64748b}.opts{display:grid;gap:6px}.opts label{display:flex;justify-content:space-between;gap:8px;align-items:center}.opts input[type=number]{width:80px;padding:3px 6px;border:1px solid #d6c39a;border-radius:6px}
+.legend{font-size:12px;color:#475569;line-height:1.5}.legend b{color:#0f172a}
+@media(max-width:900px){main{flex-direction:column}aside{width:100%;max-width:none;max-height:42vh;border-left:0;border-top:1px solid #e7dcc4}.stage{min-height:56vh}}
+.sheet{background:#fffdf5;border:1px solid #e3d5b0;border-radius:4px;padding:8px 12px;font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;box-shadow:2px 3px 0 #efe6d1}
+.sheet .sh{font:700 11px system-ui,sans-serif;letter-spacing:.05em;color:#78350f;border-bottom:2px solid #d97706;padding-bottom:3px;margin-bottom:4px}
+.sheet .ln{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed #d6c39a;font-size:13px}.sheet .ln span{color:#7c6a4a}.sheet .ln b{font-weight:600;text-align:right}
+.sig{margin-top:8px;border-top:1px solid #6b5a3a;width:60%;margin-left:auto;text-align:center}.sig i{display:block;font-size:17px;color:#1e3a8a;transform:rotate(-3deg);line-height:1}.sig small{font:10px system-ui}
+.note{border-radius:6px;padding:6px 8px;margin-top:6px;font-family:system-ui,sans-serif;font-size:12px}.note.ok{background:#ecfdf3;border:1px solid #bbe5cd}.note.bad{background:#fdecec;border:1px solid #efc3c3}
+.bk{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:12px;background:repeating-linear-gradient(#fffdf5,#fffdf5 23px,#e3d5b0 24px)}.bk th{position:sticky;top:0;background:#fbf7ee;font-family:system-ui;font-size:11px}.bk td{padding:3px 5px;line-height:18px;color:#1e3a8a;background:transparent}.bk tbody tr{background:transparent!important}.bk tr.adj td{color:#b91c1c}.bk s{color:#b91c1c}
+.pill.warn{background:#fef3c7;color:#92400e}</style></head><body>
+<header><div><h1>FTI current process · logbook simulation (without BigasTrack)</h1><small>FTI Cebu City Main Branch · January 2025 · paper forms, logbooks and phone calls</small></div>
+<div class="day"><b id="dayLabel">Day 1 of 31</b><span id="dateLabel"></span></div></header>
+<div class="barw"><div id="bar"></div></div>
+<main>
+<div class="stage"><div class="view"><canvas id="c"></canvas>
+<div class="kpis"><div class="kpi"><b>Logbook balance</b><span id="kBook">0</span> <i>sacks</i></div><div class="kpi"><b>Actual stock</b><span id="kPhys">0</span> <i>sacks</i></div><div class="kpi"><b>Difference</b><span><span id="kDiff" class="pill ok">0</span></span></div><div class="kpi"><b>Rice on the way</b><span id="kInbound">0</span> <i>sacks</i></div><div class="kpi"><b>Lines written by hand</b><span id="kEntries">0</span></div></div>
+<div class="cap"><div id="step"></div><div id="subtitle"></div></div></div>
+<div class="ctl"><button id="play">❚❚ Pause</button><button data-speed="1">1×</button><button data-speed="2" class="on">2×</button><button data-speed="4">4×</button><button data-speed="8">8×</button><button data-speed="16">16×</button><span class="sep"></span>
+<button data-cam="auto" class="on">Auto camera</button><button data-cam="overview">Overview</button><button data-cam="office">Office</button><button data-cam="nfa">NFA</button><button data-cam="warehouse">Warehouse</button><button data-cam="village">Village</button>
+<label><input type="checkbox" id="names" checked> Names</label><button id="restart">↻ Restart</button></div></div>
+<aside>
+<div class="card"><h2>On the desk · <span id="scrTitle"></span></h2><div class="in" id="scrBody"></div></div>
+<div class="card"><h2>Stock logbook (handwritten)</h2><div class="in" id="bookWrap" style="padding:0;max-height:300px;overflow:auto"><table class="bk"><thead><tr><th>Date</th><th>Particulars</th><th class="num">In</th><th class="num">Out</th><th class="num">Balance</th></tr></thead><tbody id="book"></tbody></table></div></div>
+<div class="card"><h2>Settings used</h2><div class="in"><small id="settingsLine"></small>
+<div class="opts" style="margin-top:8px"><label>Reorder level (judgment) <input type="number" id="sReorder" value="1000" step="100"></label><label>Refill toward (sacks) <input type="number" id="sTarget" value="4000" step="100"></label><label>NFA lead time (days) <input type="number" id="sLead" value="5" min="1"></label>
+<label><span>NFA asks for a revision</span><input type="checkbox" id="oRev"></label><label><span>Delivery arrives a day late</span><input type="checkbox" id="oDelay"></label><label><span>Count differs from the receipt</span><input type="checkbox" id="oDisc"></label><label><span>Logbook mistakes (illustrative)</span><input type="checkbox" id="oMist"></label>
+<button id="apply">Apply and restart</button></div></div></div>
+<div class="card"><h2>Who is who</h2><div class="in legend"><b>Administrator</b> reads the logbook, decides and signs. <b>Inventory staff</b> writes letters, inspects deliveries, keeps the stock logbook and counts. <b>NFA officer</b> reads, approves and signs. <b>Warehouse workers</b> unload, store and load rice. <b>Distribution staff</b> writes slips, phones barangays and gets the tally signed. <b>Barangay representative</b> receives the call and the rice.<br><br>Drag to rotate, scroll to zoom, Space to pause.</div></div>
+<div class="card"><h2>What is assumed</h2><div class="in legend">From FTI's process: the steps (request, NFA approval, receiving checks, distribution, inventory update, report), and that records are kept in logbooks. <b>Assumed here, please confirm with FTI:</b> the book names; that movements are written into the stock logbook at the end of the day; that the reorder decision is a judgment on the last logbook balance (level and refill size are editable); a physical count every Saturday; NFA replies the next working day; one visit per area per month in an assumed order.</div></div>
+</aside></main>
+<script>
+const AREAS=["Sirao", "Adlaon", "Taptap", "Malubog", "Budla-an", "Pulangbato", "Binaliw", "Bacayan", "Pit-os", "Sudlon 1", "Bonbon", "Pamutan", "Buhisan", "Sinsin", "Toong", "Sapangdako", "Kalunasan", "Lapu-Lapu City", "Caohagan Island", "Mandaue City", "Talisay City", "Toledo City", "Bogo City", "Consolacion", "Moalboal", "Madridejos", "Santander"];
+const JAN=[109, 100, 91, 100, 109, 118, 100, 109, 100, 91, 100, 91, 100, 91, 82, 82, 91, 392, 73, 356, 301, 246, 200, 228, 164, 155, 156];
+const JAN_RECORD=[3000, 1902, 4902, 3935, 342, 17, 608];
+
+/* ---- Core (manual): FTI's paper process. Stock is known from the logbook, which is posted at the end of the day. ---- */
+const MANUAL_DEFAULTS = { capacity: 5000, reorderLevel: 1000, targetLevel: 4000, leadTimeDays: 5 };
+const pad2 = n => String(n).padStart(2, '0');
+function buildManual(cfg) {
+  const S = Object.assign({}, MANUAL_DEFAULTS, cfg.settings || {});
+  const O = Object.assign({ revision: false, delay: false, discrepancy: false, mistakes: false }, cfg.opts || {});
+  const NDAYS = 31;
+  const dates = Array.from({ length: NDAYS }, (_, i) => new Date(2025, 0, 1 + i));
+  const isOp = dates.map(d => d.getDay() !== 0);
+  const opIdx = dates.map((_, i) => i).filter(i => isOp[i]);
+  const nextOp = i => { let j = i + 1; while (j < NDAYS && !isOp[j]) j++; return j < NDAYS ? j : null; };
+  const lastOp = opIdx[opIdx.length - 1], prevOp = opIdx[opIdx.length - 2];
+  const label = i => dates[i].toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  let seed = 11; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const order = AREAS.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const trips = order.map((ai, k) => ({ name: AREAS[ai], qty: JAN[ai], day: opIdx[Math.floor(((k + 0.5) * opIdx.length) / AREAS.length)], slip: k + 1 }));
+  const byDay = {}; trips.forEach(t => (byDay[t.day] = byDay[t.day] || []).push(t));
+
+  const ev = [], requests = [];
+  let phys = 0, book = 0, pending = [], rr = 0, rcv = 0, minPhys = Infinity;
+  let released = 0, allocated = 0, delivered = 0, shortTrips = 0, daysBelow = 0;
+  const tally = { entries: 0, calcs: 0, forms: 0, calls: 0, signatures: 0, counts: 0 };
+  const push = (e, d) => { e.day = d; e.phys = phys; e.book = book; e.tally = { ...tally }; ev.push(e); return e; };
+  const move = (type, qty, d, note, extra = {}) => {
+    const delta = type === 'opening' || type === 'delivery' ? qty : -qty;
+    phys += delta; minPhys = Math.min(minPhys, phys);
+    pending.push({ type, qty, delta, note, date: label(d), ...extra });
+    return { type, qty, delta, date: label(d), note, ...extra };
+  };
+  const swapDigits = n => { const s = String(n); return s.length < 3 ? n : +(s.slice(0, -2) + s[s.length - 1] + s[s.length - 2]); };
+
+  for (let d = 0; d < NDAYS; d++) {
+    push({ t: 'day', label: label(d), op: isOp[d], weekday: dates[d].toLocaleDateString('en-US', { weekday: 'long' }), dow: dates[d].getDay() }, d);
+    if (!isOp[d]) continue;
+    const pos = opIdx.indexOf(d);
+
+    if (d === 0) {
+      push({ t: 'opening', entry: move('opening', JAN_RECORD[0], 0, 'Beginning inventory') }, 0);
+      tally.entries++;
+      push({ t: 'plan', trips: (byDay[0] || []).map(t => ({ ...t })), forLabel: label(0) }, 0);
+      tally.entries += (byDay[0] || []).length; tally.calls += (byDay[0] || []).length;
+    }
+
+    // Weekly physical count every Saturday, before the day's movements
+    if (dates[d].getDay() === 6 && d > 0) {
+      const variance = phys - book;
+      tally.counts++; tally.calcs++;
+      const e = { t: 'count', variance, countedPhys: phys, bookBefore: book };
+      if (variance !== 0) { pending.push({ type: 'adjustment', qty: Math.abs(variance), delta: variance, note: 'Adjustment from physical count', date: label(d) }); tally.entries++; }
+      push(e, d);
+    }
+
+    // Held delivery from yesterday gets resolved by a signed note
+    requests.filter(r => r.status === 'scheduled' && r.held && r.heldDay < d).forEach(r => {
+      const qty = Math.min(r.counted, S.capacity - phys);
+      const en = move('delivery', qty, d, `Delivery ${r.rcv} for ${r.ref}`); delivered += qty; r.status = 'received'; r.held = false; tally.signatures++; tally.forms++;
+      push({ t: 'resolve', req: { ...r }, qty, entry: en }, d);
+    });
+
+    // NFA answers the letters
+    requests.filter(r => r.status === 'submitted' && r.submitDay < d).forEach(r => {
+      if (O.revision && !r.revised) {
+        r.status = 'needs_revision'; r.revised = true; r.reviseDay = d; const lower = Math.floor((r.qty * 0.9) / 50) * 50;
+        push({ t: 'nfa', step: 'revise', req: { ...r }, note: `Quantity is above the monthly allocation. Please reduce to ${lower.toLocaleString()} sacks.`, newQty: lower }, d); return;
+      }
+      r.approvedQty = r.qty;
+      let sd = Math.max(r.submitDay + S.leadTimeDays, d + 1); while (sd < NDAYS && !isOp[sd]) sd++;
+      r.scheduledDay = Math.min(sd, NDAYS - 1); r.status = 'scheduled'; tally.signatures++; tally.entries++;
+      push({ t: 'nfa', step: 'approve', req: { ...r }, scheduledLabel: label(r.scheduledDay) }, d);
+    });
+
+    // Delivery arrives
+    requests.filter(r => r.status === 'scheduled' && !r.held && (O.delay ? nextOp(r.scheduledDay) === d : r.scheduledDay === d)).forEach(r => {
+      const expected = r.approvedQty, counted = O.discrepancy && !r.shorted ? Math.round(expected * 0.97) : expected;
+      r.rcv = `RR-${String(++rcv).padStart(3, '0')}`; r.counted = counted; r.shorted = true; tally.forms++; tally.signatures += 2;
+      if (O.discrepancy && counted !== expected) { r.held = true; r.heldDay = d; push({ t: 'delivery', req: { ...r }, expected, counted, hold: true, late: O.delay }, d); }
+      else { const qty = Math.min(counted, S.capacity - phys); const en = move('delivery', qty, d, `Delivery ${r.rcv} for ${r.ref}`); delivered += qty; r.status = 'received'; tally.entries++; push({ t: 'delivery', req: { ...r }, expected, counted, hold: false, entry: en, late: O.delay }, d); }
+    });
+
+    // Distribution trips
+    (byDay[d] || []).forEach(t => {
+      const bookCheck = book - t.qty;
+      push({ t: 'prepare', trip: { ...t }, bookNow: book, bookCheck }, d); tally.calcs++;
+      const rel = Math.min(t.qty, phys); const en = move('distribution', rel, d, `Slip ${t.slip}`, { area: t.name });
+      released += rel; allocated += t.qty; if (rel < t.qty) shortTrips++; tally.forms++; tally.signatures += 2; tally.entries++;
+      push({ t: 'release', trip: { ...t }, released: rel, entry: en }, d);
+    });
+    if (d === prevOp) { const q = Math.min(JAN_RECORD[4], phys); push({ t: 'other', qty: q, entry: move('allocation', q, d, 'Other allocation') }, d); tally.entries++; tally.forms++; }
+    if (d === lastOp) { const q = Math.min(JAN_RECORD[5], phys); push({ t: 'spoilage', qty: q, cause: 'Damaged or torn sacks', entry: move('spoilage', q, d, 'Damaged or torn sacks') }, d); tally.entries++; }
+
+    // End of day: post the day's movements into the stock logbook by hand
+    const lines = []; let running = book; const omitIdx = O.mistakes && pos === 21 ? pending.findIndex(p => p.type === 'distribution') : -1;
+    pending.forEach((p, i) => {
+      let qty = p.qty, wrote = null, skipped = false;
+      if (O.mistakes && pos === 7 && p.type === 'distribution' && qty >= 100 && swapDigits(qty) !== qty && !lines.some(l => l.wrote)) { wrote = swapDigits(qty); }
+      if (i === omitIdx) skipped = true;
+      const eff = wrote ?? qty; const delta = p.type === 'adjustment' ? p.delta : (p.delta > 0 ? eff : -eff);
+      if (!skipped) running += delta;
+      lines.push({ ...p, wrote, skipped, shown: !skipped, bookDelta: skipped ? 0 : delta, balance: running });
+    });
+    let slip = 0; if (O.mistakes && pos === 14 && lines.length) { slip = -100; running += slip; lines[lines.length - 1].slip = slip; lines[lines.length - 1].balance = running; }
+    tally.calcs++; tally.entries += 0;
+    book = running; pending = [];
+    push({ t: 'balance', lines, mistakes: lines.filter(l => l.wrote || l.skipped).length + (slip ? 1 : 0) }, d);
+    if (book <= S.reorderLevel) daysBelow++;
+
+    // Reorder: judgment from the logbook balance, no forecast
+    const openReq = requests.some(r => ['submitted', 'needs_revision', 'scheduled'].includes(r.status));
+    const inbound = requests.filter(r => r.status === 'scheduled').reduce((a, r) => a + r.approvedQty, 0);
+    requests.filter(r => r.status === 'needs_revision' && r.reviseDay === d).forEach(r => { r.qty = Math.floor((r.qty * 0.9) / 50) * 50; r.status = 'submitted'; r.submitDay = d; tally.forms++; tally.signatures++; push({ t: 'resubmit', req: { ...r } }, d); });
+    if (book <= S.reorderLevel && !openReq && d < lastOp) {
+      const qty = Math.max(Math.round((S.targetLevel - (book + inbound)) / 50) * 50, 0);
+      if (qty > 0) { const r = { id: ++rr, ref: `Letter ${rr}`, qty, status: 'submitted', submitDay: d, bookAtWriting: book }; requests.push(r); tally.forms++; tally.signatures++; tally.entries++; push({ t: 'letter', req: { ...r } }, d); }
+    }
+    // Tomorrow's schedules are written and phoned in
+    const nd = nextOp(d);
+    if (nd !== null && (byDay[nd] || []).length) { tally.entries += byDay[nd].length; tally.calls += byDay[nd].length; push({ t: 'plan', trips: byDay[nd].map(t => ({ ...t })), forLabel: label(nd) }, d); }
+    if (d === lastOp) { tally.calcs += 4; tally.forms++; tally.signatures++; push({ t: 'report' }, d); }
+    push({ t: 'close' }, d);
+  }
+  const summary = { ending: phys, book, minPhys, released, delivered, allocated, fill: allocated ? released / allocated : 1, requests: requests.length, shortTrips, daysBelow, tally, record: { ending: JAN_RECORD[6], delivered: JAN_RECORD[1], area: JAN_RECORD[3] } };
+  return { events: ev, summary, settings: S, trips };
+}
+
+/* ---- Tiny 3D engine (software projection on a 2D canvas; no external libraries) ---- */
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W = 800, H = 600;
+function resize() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(300, r.width); H = Math.max(240, r.height);
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+const cam = { tx: 0, ty: 1, tz: 4, yaw: 0.35, pitch: 0.62, dist: 105, fov: 0.78, goal: null, follow: null, auto: true };
+const hex = h => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; };
+const colCache = {}; const rgb = c => (typeof c === 'string' ? (colCache[c] || (colCache[c] = hex(c))) : c);
+const SKY = [214, 233, 245];
+const LIGHT = (() => { const l = [-0.35, 0.85, 0.55]; const m = Math.hypot(...l); return l.map(v => v / m); })();
+
+let OUT = []; // face sink
+const STATIC = [], FLATS = [];
+function face(pts, color) { OUT.push({ p: pts, c: rgb(color) }); }
+const SIGNS = [
+  [[1, -1, -1], [1, 1, -1], [1, 1, 1], [1, -1, 1]],
+  [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]],
+  [[-1, 1, -1], [-1, 1, 1], [1, 1, 1], [1, 1, -1]],
+  [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]],
+  [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]],
+  [[-1, -1, -1], [-1, 1, -1], [1, 1, -1], [1, -1, -1]],
+];
+// Transform: character/vehicle space -> world. limb: {py,pz,a} rotates about the X axis through (y=py,z=pz).
+function mkT(ox = 0, oy = 0, oz = 0, h = 0, s = 1) { return { ox, oy, oz, c: Math.cos(h), s: Math.sin(h), k: s }; }
+const T0 = mkT();
+function tp(T, x, y, z, limb) {
+  if (limb) { const dy = y - limb.py, dz = z - limb.pz, ca = Math.cos(limb.a), sa = Math.sin(limb.a); y = limb.py + dy * ca - dz * sa; z = limb.pz + dy * sa + dz * ca; }
+  x *= T.k; y *= T.k; z *= T.k;
+  return [T.ox + x * T.c + z * T.s, T.oy + y, T.oz - x * T.s + z * T.c];
+}
+function box(T, cx, cy, cz, sx, sy, sz, color, limb) {
+  const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+  for (const f of SIGNS) {
+    const pts = [];
+    for (const [a, b, c] of f) pts.push(...tp(T, cx + a * hx, cy + b * hy, cz + c * hz, limb));
+    face(pts, color);
+  }
+}
+function orient(poly, center) { // make polygon CCW as seen from outside
+  const a = poly[0], b = poly[1], c = poly[2];
+  const e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [c[0] - b[0], c[1] - b[1], c[2] - b[2]];
+  const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+  const d = [a[0] - center[0], a[1] - center[1], a[2] - center[2]];
+  return n[0] * d[0] + n[1] * d[1] + n[2] * d[2] < 0 ? poly.slice().reverse() : poly;
+}
+function polyFace(T, poly, center, color, limb) {
+  const o = orient(poly, center), pts = [];
+  for (const p of o) pts.push(...tp(T, p[0], p[1], p[2], limb));
+  face(pts, color);
+}
+function sphere(T, cx, cy, cz, r, color, limb, seg = 8, rings = 5) {
+  const P = (i, j) => { const th = (Math.PI * j) / rings, ph = (2 * Math.PI * i) / seg; return [cx + r * Math.sin(th) * Math.cos(ph), cy + r * Math.cos(th), cz + r * Math.sin(th) * Math.sin(ph)]; };
+  for (let j = 0; j < rings; j++) for (let i = 0; i < seg; i++) {
+    const q = j === 0 ? [P(i, j), P(i + 1, j + 1), P(i, j + 1)] : j === rings - 1 ? [P(i, j), P(i + 1, j), P(i, j + 1)] : [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)];
+    polyFace(T, q, [cx, cy, cz], color, limb);
+  }
+}
+function cyl(T, cx, cy, cz, r, len, color, axis = 'y', sides = 8) {
+  const ring = (t, a) => { const u = r * Math.cos(a), v = r * Math.sin(a); return axis === 'y' ? [cx + u, cy + t, cz + v] : [cx + t, cy + u, cz + v]; };
+  const hl = len / 2;
+  for (let i = 0; i < sides; i++) {
+    const a0 = (2 * Math.PI * i) / sides, a1 = (2 * Math.PI * (i + 1)) / sides;
+    polyFace(T, [ring(-hl, a0), ring(-hl, a1), ring(hl, a1), ring(hl, a0)], [cx, cy, cz], color);
+  }
+  for (const s of [-1, 1]) {
+    const poly = []; for (let i = 0; i < sides; i++) poly.push(ring(s * hl, (2 * Math.PI * i) / sides));
+    polyFace(T, poly, [cx, cy, cz], color);
+  }
+}
+function pyramid(T, cx, cy, cz, w, d, h, color) { // 4-sided roof, base at cy
+  const a = [cx - w / 2, cy, cz - d / 2], b = [cx + w / 2, cy, cz - d / 2], c = [cx + w / 2, cy, cz + d / 2], e = [cx - w / 2, cy, cz + d / 2], t = [cx, cy + h, cz];
+  const mid = [cx, cy + h / 3, cz];
+  [[a, b, t], [b, c, t], [c, e, t], [e, a, t]].forEach(q => polyFace(T, q, mid, color));
+  polyFace(T, [a, b, c, e], mid, color);
+}
+function flat(x0, z0, x1, z1, y, color, tile = 20) {
+  for (let x = x0; x < x1; x += tile) for (let z = z0; z < z1; z += tile)
+    FLATS.push({ x0: x, z0: z, x1: Math.min(x + tile, x1), z1: Math.min(z + tile, z1), y, c: rgb(color) });
+}
+
+const cp = {}; // camera frame cache
+function camFrame() {
+  const cy = Math.cos(cam.pitch), px = cam.tx + cam.dist * cy * Math.sin(cam.yaw), py = cam.ty + cam.dist * Math.sin(cam.pitch), pz = cam.tz + cam.dist * cy * Math.cos(cam.yaw);
+  let f = [cam.tx - px, cam.ty - py, cam.tz - pz]; const m = Math.hypot(...f); f = f.map(v => v / m);
+  let r = [-f[2], 0, f[0]]; const rm = Math.hypot(...r); r = r.map(v => v / rm);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+  cp.p = [px, py, pz]; cp.f = f; cp.r = r; cp.u = u; cp.k = (H / 2) / Math.tan(cam.fov / 2);
+}
+function proj(x, y, z) {
+  const dx = x - cp.p[0], dy = y - cp.p[1], dz = z - cp.p[2];
+  const zz = dx * cp.f[0] + dy * cp.f[1] + dz * cp.f[2];
+  if (zz < 0.5) return null;
+  return [W / 2 + (cp.k * (dx * cp.r[0] + dy * cp.r[1] + dz * cp.r[2])) / zz, H / 2 - (cp.k * (dx * cp.u[0] + dy * cp.u[1] + dz * cp.u[2])) / zz, zz];
+}
+function fogMix(c, z, sh) {
+  const t = Math.min(Math.max((z - 90) / 260, 0), 0.55);
+  return `rgb(${(c[0] * sh * (1 - t) + SKY[0] * t) | 0},${(c[1] * sh * (1 - t) + SKY[1] * t) | 0},${(c[2] * sh * (1 - t) + SKY[2] * t) | 0})`;
+}
+function drawFaces(list) {
+  const q = [];
+  for (const f of list) {
+    const p = f.p, e1x = p[3] - p[0], e1y = p[4] - p[1], e1z = p[5] - p[2], e2x = p[6] - p[3], e2y = p[7] - p[4], e2z = p[8] - p[5];
+    let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+    const nm = Math.hypot(nx, ny, nz); if (nm < 1e-9) continue;
+    nx /= nm; ny /= nm; nz /= nm;
+    if (nx * (cp.p[0] - p[0]) + ny * (cp.p[1] - p[1]) + nz * (cp.p[2] - p[2]) <= 0) continue;
+    const s = []; let zs = 0, ok = true;
+    for (let i = 0; i < p.length; i += 3) { const v = proj(p[i], p[i + 1], p[i + 2]); if (!v) { ok = false; break; } s.push(v); zs += v[2]; }
+    if (!ok) continue;
+    const sh = 0.52 + 0.48 * Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+    q.push({ s, z: zs / s.length, col: fogMix(f.c, zs / s.length, sh) });
+  }
+  q.sort((a, b) => b.z - a.z);
+  g.lineWidth = 0.7; g.lineJoin = 'round';
+  for (const f of q) {
+    g.beginPath(); g.moveTo(f.s[0][0], f.s[0][1]);
+    for (let i = 1; i < f.s.length; i++) g.lineTo(f.s[i][0], f.s[i][1]);
+    g.closePath(); g.fillStyle = f.col; g.strokeStyle = f.col; g.fill(); g.stroke();
+  }
+}
+function drawFlats() {
+  const sh = 0.52 + 0.48 * LIGHT[1];
+  g.lineWidth = 0.7;
+  for (const f of FLATS) {
+    const a = proj(f.x0, f.y, f.z0), b = proj(f.x1, f.y, f.z0), c = proj(f.x1, f.y, f.z1), d = proj(f.x0, f.y, f.z1);
+    if (!a || !b || !c || !d) continue;
+    const col = fogMix(f.c, (a[2] + c[2]) / 2, sh);
+    g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath();
+    g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();
+  }
+}
+function renderScene(dynamic) {
+  camFrame();
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#bfe0f5'); sky.addColorStop(1, '#e6f2f8');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  drawFlats();
+  drawFaces(STATIC.concat(dynamic));
+}
+
+/* ---- World: warehouse, office, NFA depot, road, barangay; actors and vehicles ---- */
+const SLOT_CAP = 250, N_SLOTS = 20;
+const slotPos = s => (s < 10 ? { x: -10.35 + 2.3 * s, z: 1.4, stand: [-10.35 + 2.3 * s, 2.9] } : { x: -10.35 + 2.3 * (s - 10), z: -2.6, stand: [-10.35 + 2.3 * (s - 10), -0.6] });
+const P = { // named places
+  desk: { mgr: [-24.2, -3.9], inv: [-21, -3.9], dst: [-17.8, -3.9] },
+  doorIn: [-20.5, 1.6], doorOut: [-20.5, 5.2], yard: [-11, 9.5], gateOut: [0, 8], gateIn: [0, 3.4],
+  nfaRear: [8, 13.3], ftiRear: [-9, 13.3], nfaPark: [8, 9.6], ftiPark: [-9, 9.6],
+  nfaDoor: [-54, 11], nfaDesk: [-55, 2.3], village: [44, 15.2], rep: [47.5, 10], bin: [10, -6],
+};
+
+function buildStatic() {
+  OUT = STATIC; STATIC.length = 0; FLATS.length = 0;
+  // ground, yard, roads
+  flat(-130, -80, 140, 90, 0, '#a9cf8a', 22);
+  flat(-16, -10, 16, 14, 0.02, '#cfd3d6', 8);          // warehouse slab and apron
+  flat(-30, -9, -13, 6, 0.02, '#e3e1da', 8);           // office floor
+  flat(-66, -3, -45, 12, 0.02, '#e3e1da', 7);          // NFA depot floor
+  flat(-80, 13, 90, 19, 0.03, '#6b7280', 12);          // road
+  for (let x = -80; x < 90; x += 8) FLATS.push({ x0: x, z0: 15.9, x1: x + 4, z1: 16.1, y: 0.05, c: rgb('#f3f4f6') });
+  flat(-12, 12.6, 12, 13, 0.04, '#9ca3af', 12);
+  flat(30, 0, 75, 12, 0.02, '#d9c9a3', 15);            // village ground
+  // warehouse walls
+  const wall = '#e7e3d8', wallDark = '#d3cdbd', roofLine = '#b45309';
+  for (let x = -12; x < 12; x += 4) box(T0, x + 2, 2, -8, 4, 4, 0.5, wall);
+  for (let z = -8; z < 6; z += 4) { box(T0, -12, 2, z + 2, 0.5, 4, 4, wallDark); box(T0, 12, 2, z + 2, 0.5, 4, 4, wallDark); }
+  for (let x = -12; x < -3; x += 3) box(T0, x + 1.5, 0.6, 6, 3, 1.2, 0.5, wallDark);
+  for (let x = 3; x < 12; x += 3) box(T0, x + 1.5, 0.6, 6, 3, 1.2, 0.5, wallDark);
+  box(T0, -3.2, 2, 6, 0.6, 4, 0.6, '#9a8f78'); box(T0, 3.2, 2, 6, 0.6, 4, 0.6, '#9a8f78'); box(T0, 0, 4.2, 6, 7, 0.5, 0.6, roofLine);
+  box(T0, 0, 0.08, -0.6, 22, 0.05, 1.0, '#e5e7eb'); // aisle marking
+  // office
+  const ow = '#f3efe4';
+  for (let x = -27; x < -15; x += 4) box(T0, x + 2, 1.2, -7, 4, 2.4, 0.4, ow);
+  for (let z = -7; z < 3; z += 4) { box(T0, -27, 1.2, z + 2, 0.4, 2.4, 4, ow); box(T0, -15, 1.2, z + 2, 0.4, 2.4, 4, ow); }
+  box(T0, -24.5, 1.2, 3, 5, 2.4, 0.4, ow); box(T0, -17, 1.2, 3, 4, 2.4, 0.4, ow);
+  for (const [k, x] of [['mgr', -24.2], ['inv', -21], ['dst', -17.8]]) {
+    box(T0, x, 0.75, -5.2, 2.5, 0.12, 1.1, '#8b6b4a'); box(T0, x - 1.1, 0.35, -5.2, 0.12, 0.7, 1, '#6b5238'); box(T0, x + 1.1, 0.35, -5.2, 0.12, 0.7, 1, '#6b5238');
+    box(T0, x, 0.35, -3.2, 0.7, 0.1, 0.7, '#475569'); box(T0, x, 0.65, -2.9, 0.7, 0.55, 0.1, '#475569');
+  }
+  // NFA depot
+  const nw = '#dbe7f3';
+  for (let x = -62; x < -46; x += 4) box(T0, x + 2, 1.8, -3, 4, 3.6, 0.4, nw);
+  for (let z = -3; z < 11; z += 4) { box(T0, -62, 1.8, z + 2, 0.4, 3.6, 4, nw); box(T0, -46, 1.8, z + 2, 0.4, 3.6, 4, nw); }
+  box(T0, -59, 1.8, 11, 6, 3.6, 0.4, nw); box(T0, -49.5, 1.8, 11, 6, 3.6, 0.4, nw);
+  box(T0, -54, 3.3, 11, 4, 0.6, 0.5, '#1d4ed8');
+  box(T0, -55, 0.55, 3.6, 5, 1.1, 1, '#6b7a8f'); box(T0, -55, 1.15, 3.6, 5.2, 0.1, 1.2, '#cbd5e1');
+  // spoilage bin
+  box(T0, 10, 0.4, -6, 1.6, 0.8, 1.2, '#b91c1c'); box(T0, 10, 0.85, -6, 1.7, 0.1, 1.3, '#7f1d1d');
+  // barangay hall + houses
+  box(T0, 50, 1.6, 3, 9, 3.2, 5, '#f1e4c3'); pyramid(T0, 50, 3.2, 3, 10.5, 6.5, 2.4, '#b45309'); box(T0, 50, 0.9, 5.55, 1.4, 1.8, 0.1, '#7c5a36');
+  cyl(T0, 56, 4, 6.5, 0.1, 8, '#9ca3af'); box(T0, 56.9, 6.6, 6.5, 1.6, 0.9, 0.05, '#2563eb');
+  [[36, 3], [39.5, 8], [62, 8], [66, 2.5], [70, 7.5], [34.5, 9.5]].forEach(([x, z], i) => {
+    box(T0, x, 1.1, z, 3.4, 2.2, 3, ['#fde8c8', '#e8f3ff', '#ffe9ea', '#eef7e0'][i % 4]); pyramid(T0, x, 2.2, z, 4, 3.6, 1.4, ['#c2410c', '#9a3412', '#7c2d12'][i % 3]);
+  });
+  // trees
+  [[-35, 6], [-40, -10], [-70, 20], [-30, 22], [20, -14], [-5, -16], [26, 8], [30, -6], [75, -4], [80, 22], [58, -10], [-20, 26], [40, 28], [14, 24], [-48, 26]].forEach(([x, z]) => {
+    box(T0, x, 0.8, z, 0.5, 1.6, 0.5, '#7a5230'); pyramid(T0, x, 1.4, z, 3.2, 3.2, 3.2, '#3f8f4a'); pyramid(T0, x, 3, z, 2.4, 2.4, 2.4, '#4aa356');
+  });
+  OUT = [];
+}
+const STATIC_LABELS = [
+  { p: [0, 5.2, 6], t: 'FTI Warehouse' }, { p: [-21, 3.2, 3], t: 'FTI Office' }, { p: [-54, 4.6, 11], t: 'NFA Depot' }, { p: [50, 6.6, 3], t: 'Barangay hall' },
+];
+
+/* ---- Movers: actors and trucks share path-following ---- */
+class Mover {
+  constructor(o) { Object.assign(this, { x: 0, z: 0, h: 0, speed: 5, path: [], onArrive: null, moving: false, visible: true, turn: 7 }, o); }
+  step(d) {
+    this.moving = false;
+    let left = d;
+    while (this.path.length && left > 0) {
+      const t = this.path[0], dx = t.x - this.x, dz = t.z - this.z, dist = Math.hypot(dx, dz);
+      if (dist > 0.01) { const want = Math.atan2(dx, dz); let dh = want - this.h; while (dh > Math.PI) dh -= 2 * Math.PI; while (dh < -Math.PI) dh += 2 * Math.PI; this.h += Math.max(-this.turn * left, Math.min(this.turn * left, dh)); }
+      const mv = this.speed * left;
+      if (dist <= mv) { this.x = t.x; this.z = t.z; this.path.shift(); left -= dist / this.speed; this.moving = true; if (!this.path.length && this.onArrive) { const f = this.onArrive; this.onArrive = null; f(); } }
+      else { this.x += (dx / dist) * mv; this.z += (dz / dist) * mv; this.moving = true; left = 0; }
+    }
+  }
+}
+class Actor extends Mover {
+  constructor(o) { super(o); this.phase = 0; this.pose = o.pose || 'stand'; this.carry = 0; this.home = { x: o.x, z: o.z, h: o.h || 0, pose: this.pose }; this.speed = 4.6; this.role = o.role || ''; }
+  anim(d) { if (this.moving) this.phase += d * 9; else this.phase *= 0.8; }
+  draw() {
+    if (!this.visible) return;
+    const sit = this.pose === 'sit', T = mkT(this.x, sit ? -0.4 : 0, this.z, this.h), c = this.colors, sw = Math.sin(this.phase) * (this.moving ? 0.75 : 0);
+    const legA = sit ? -1.5 : sw, armA = this.carry ? -1.25 : (sit ? -0.9 : -sw * 0.9);
+    box(T, -0.17, 0.4, 0, 0.3, 0.8, 0.32, c.pants, { py: 0.8, pz: 0, a: legA });
+    box(T, 0.17, 0.4, 0, 0.3, 0.8, 0.32, c.pants, { py: 0.8, pz: 0, a: sit ? -1.5 : -sw });
+    box(T, 0, 1.2, 0, 0.72, 0.82, 0.4, c.shirt);
+    if (c.vest) box(T, 0, 1.2, 0, 0.76, 0.5, 0.44, c.vest);
+    if (c.tie) box(T, 0, 1.25, 0.21, 0.1, 0.5, 0.04, c.tie);
+    box(T, -0.46, 1.2, 0, 0.2, 0.7, 0.24, c.shirt, { py: 1.55, pz: 0, a: armA });
+    box(T, 0.46, 1.2, 0, 0.2, 0.7, 0.24, c.shirt, { py: 1.55, pz: 0, a: this.carry ? -1.25 : (sit ? -0.9 : sw * 0.9) });
+    sphere(T, 0, 1.92, 0, 0.27, c.skin || '#f0c8a0');
+    if (c.hat) { box(T, 0, 2.17, 0, 0.58, 0.16, 0.58, c.hat); box(T, 0, 2.1, 0.3, 0.5, 0.05, 0.22, c.hat); }
+    else box(T, 0, 2.15, -0.02, 0.54, 0.14, 0.52, c.hair || '#2b2118');
+    box(T, 0, 1.9, 0.27, 0.07, 0.07, 0.06, '#d9a77d');
+    if (this.carry === 2) box(T, 0, 1.25, 0.5, 0.5, 0.08, 0.66, '#7f1d1d'); else if (this.carry) box(T, 0, 1.25, 0.62, 0.8, 0.42, 0.5, '#e4d3a6');
+  }
+}
+class Truck extends Mover {
+  constructor(o) { super(o); this.speed = 13; this.turn = 3; this.cargo = 0; }
+  draw() {
+    if (!this.visible) return;
+    const T = mkT(this.x, 0, this.z, this.h), c = this.colors;
+    box(T, 0, 0.95, -1, 2.5, 0.25, 4.4, '#3b3f46');
+    box(T, -1.15, 1.35, -1, 0.14, 0.7, 4.4, c.body); box(T, 1.15, 1.35, -1, 0.14, 0.7, 4.4, c.body); box(T, 0, 1.35, -3.15, 2.5, 0.7, 0.14, c.body);
+    box(T, 0, 1.45, 2.1, 2.5, 1.9, 1.8, c.cab); box(T, 0, 1.75, 3.0, 2.2, 0.8, 0.06, '#bfe3f5'); box(T, 0, 0.95, 3.1, 2.5, 0.3, 0.2, '#374151');
+    for (const [x, z] of [[-1.25, 2.1], [1.25, 2.1], [-1.25, -1.9], [1.25, -1.9]]) cyl(T, x, 0.5, z, 0.5, 0.3, '#1f2937', 'x', 8);
+    const units = Math.round(this.cargo);
+    for (let i = 0; i < units; i++) { const col = i % 2, row = Math.floor(i / 2) % 5, lay = Math.floor(i / 10); box(T, -0.55 + col * 1.1, 1.35 + lay * 0.5, -2.7 + row * 0.85, 1.0, 0.46, 0.78, lay % 2 ? '#dcc89a' : '#e8d9b0'); }
+  }
+}
+const mkCols = (shirt, extra) => Object.assign({ shirt, pants: '#334155', skin: '#f0c8a0', hair: '#2b2118' }, extra);
+const A = {
+  mgr: new Actor({ x: 0, z: 0, role: 'Administrator', colors: mkCols('#2563eb', { tie: '#fbbf24', pants: '#1e293b' }) }),
+  inv: new Actor({ role: 'Inventory staff', colors: mkCols('#f8fafc', { vest: '#f97316', hair: '#4a2f1b' }) }),
+  dst: new Actor({ role: 'Distribution staff', colors: mkCols('#7c3aed', { hair: '#111827' }) }),
+  w1: new Actor({ role: 'Warehouse worker', colors: mkCols('#f59e0b', { hat: '#facc15', pants: '#475569' }) }),
+  w2: new Actor({ role: 'Warehouse worker', colors: mkCols('#f59e0b', { hat: '#facc15', pants: '#475569' }) }),
+  nfa: new Actor({ role: 'NFA officer', colors: mkCols('#64748b', { tie: '#dc2626', hair: '#6b7280' }) }),
+  nfaDrv: new Actor({ role: 'NFA driver', colors: mkCols('#0ea5e9', { hat: '#1e3a8a' }) }),
+  ftiDrv: new Actor({ role: 'FTI driver', colors: mkCols('#16a34a', { hat: '#14532d' }) }),
+  rep: new Actor({ role: 'Barangay representative', colors: mkCols('#eab308', { hair: '#3b2a1a' }) }),
+};
+const VIL = [0, 1, 2, 3, 4].map(i => new Actor({ role: '', colors: mkCols(['#ef4444', '#06b6d4', '#a855f7', '#22c55e', '#f43f5e'][i], { hair: '#1f2937' }) }));
+const TR = {
+  nfa: new Truck({ colors: { body: '#e2e8f0', cab: '#1d4ed8' } }),
+  fti: new Truck({ colors: { body: '#d1fae5', cab: '#047857' } }),
+};
+const ALL_ACTORS = [...Object.values(A), ...VIL];
+function place(m, [x, z], h = 0, pose = 'stand') { m.x = x; m.z = z; m.h = h; if (m.pose !== undefined) m.pose = pose; m.path = []; }
+const monitors = { mgr: false, inv: false, dst: false };
+
+/* ---- Warehouse stock visual ---- */
+let visualStock = 0;
+function drawStock() {
+  let rest = visualStock;
+  for (let s = 0; s < N_SLOTS && rest > 0.5; s++) {
+    const q = Math.min(rest, SLOT_CAP); rest -= q;
+    const { x, z } = slotPos(s), h = (q / SLOT_CAP) * 3.3;
+    box(T0, x, 0.1, z, 1.9, 0.18, 1.6, '#8b6b4a');
+    box(T0, x, 0.19 + h / 2, z, 1.8, h, 1.5, s % 2 ? '#e4d3a6' : '#dcc89a');
+    box(T0, x, 0.19 + h + 0.02, z, 1.82, 0.05, 1.52, '#c9b37e');
+  }
+}
+function drawMonitors() { // logbooks on the desks (a highlighted page means it is in use)
+  const covers = { mgr: '#1e3a8a', inv: '#7f1d1d', dst: '#14532d' };
+  for (const [k, x] of [['mgr', -24.2], ['inv', -21], ['dst', -17.8]]) {
+    const on = monitors[k], page = on ? '#fff3b0' : '#f5f5f4';
+    box(T0, x, 0.84, -5.1, 1.2, 0.06, 0.8, covers[k]);
+    box(T0, x - 0.28, 0.9, -5.1, 0.52, 0.04, 0.7, page); box(T0, x + 0.28, 0.9, -5.1, 0.52, 0.04, 0.7, page);
+    box(T0, x + 0.95, 0.9, -5.5, 0.55, 0.14, 0.75, covers[k]); box(T0, x + 0.95, 1.05, -5.5, 0.5, 0.14, 0.7, '#92400e');
+    if (on) box(T0, x + 0.55, 0.95, -4.7, 0.5, 0.04, 0.05, '#111827');
+  }
+  box(T0, -21.9, 0.86, -4.6, 0.35, 0.08, 0.5, '#1f2937'); // calculator
+}
+function drawDynamic() {
+  OUT = [];
+  drawStock(); drawMonitors();
+  for (const a of ALL_ACTORS) a.draw();
+  TR.nfa.draw(); TR.fti.draw();
+  for (const p of papers) { const T = mkT(p.x, p.y, p.z, 0.4); box(T, 0, 0, 0, 0.7, 0.06, 0.5, '#ffffff'); }
+  const out = OUT; OUT = []; return out;
+}
+const papers = [];
+
+function buildStatic2() { // shelves of old logbooks and a filing cabinet in the office
+  OUT = STATIC;
+  box(T0, -21, 1.0, -6.75, 11, 0.12, 0.5, '#8b6b4a'); box(T0, -21, 1.9, -6.75, 11, 0.12, 0.5, '#8b6b4a');
+  const cols = ['#7f1d1d', '#1e3a8a', '#14532d', '#92400e', '#374151', '#7c2d12'];
+  for (let i = 0; i < 26; i++) { box(T0, -25.9 + i * 0.4, 1.28, -6.75, 0.3, 0.42, 0.4, cols[i % 6]); if (i < 22) box(T0, -25.9 + i * 0.4, 2.18, -6.75, 0.3, 0.42, 0.4, cols[(i + 2) % 6]); }
+  box(T0, -15.9, 0.9, -1.5, 0.9, 1.8, 0.9, '#9ca3af'); box(T0, -15.9, 1.35, -1.04, 0.8, 0.04, 0.02, '#4b5563'); box(T0, -15.9, 0.75, -1.04, 0.8, 0.04, 0.02, '#4b5563');
+  OUT = [];
+}
+
+/* ---- Player: runs the timeline as animated scenes ---- */
+let TL = null, RUN = 0, simSpeed = 2, paused = false, curDay = -1;
+const waiters = [], bubbles = [];
+const hud = { book: 0, phys: 0, entries: 0 };
+let inboundMap = {}, finished = false;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const PI = Math.PI;
+
+function sleep(s) { const run = RUN; return new Promise(res => waiters.push({ t: s, res, run })); }
+function walk(m, pts) { return new Promise(res => { if (!pts.length) return res(); m.path = pts.map(p => ({ x: p[0], z: p[1] })); m.onArrive = res; }); }
+const say = (a, text, ttl = 2.6) => bubbles.push({ a, text, ttl, age: 0 });
+const note = (pos, text, ttl = 3) => bubbles.push({ pos, text, ttl, age: 0, plain: true });
+
+/* camera presets */
+const CAMS = {
+  overview: { tx: 4, ty: 0, tz: 6, yaw: 0.3, pitch: 0.62, dist: 118 },
+  office: { tx: -21, ty: 0, tz: -1, yaw: 0.2, pitch: 0.72, dist: 30 },
+  nfa: { tx: -54, ty: 0, tz: 6, yaw: -0.1, pitch: 0.62, dist: 34 },
+  warehouse: { tx: 0, ty: 0, tz: 1, yaw: 0.15, pitch: 0.82, dist: 40 },
+  receiving: { tx: 3, ty: 0, tz: 8, yaw: 0.5, pitch: 0.55, dist: 30 },
+  village: { tx: 46, ty: 0, tz: 9, yaw: -0.3, pitch: 0.58, dist: 36 },
+  road: { tx: 0, ty: 0, tz: 14, yaw: 0.25, pitch: 0.5, dist: 46 },
+};
+function camGoal(name) { cam.goal = CAMS[name]; cam.goalName = name; }
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => {
+  const n = b.dataset.cam; if (n === 'auto') { cam.auto = true; cam.follow = null; } else { cam.auto = true; cam.pinned = n; cam.goal = CAMS[n]; cam.follow = null; }
+  document.querySelectorAll('[data-cam]').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* ---- HUD, paper on the desk, logbook ---- */
+function renderHud() {
+  $('kBook').textContent = fmt(hud.book); $('kPhys').textContent = fmt(hud.phys);
+  const diff = hud.phys - hud.book; $('kDiff').textContent = (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff));
+  $('kDiff').className = 'pill ' + (diff === 0 ? 'ok' : 'warn');
+  $('kInbound').textContent = fmt(Object.values(inboundMap).reduce((a, b) => a + b, 0)); $('kEntries').textContent = fmt(hud.entries);
+}
+function setStep(step, text) { $('step').textContent = step || ''; $('subtitle').textContent = text || ''; }
+function setScreen(title, html) { $('scrTitle').textContent = title; $('scrBody').innerHTML = html; }
+const sheet = (head, rows, foot = '') => `<div class="sheet"><div class="sh">${head}</div>${rows.map(([k, v]) => `<div class="ln"><span>${k}</span><b>${v}</b></div>`).join('')}${foot}</div>`;
+const sign = (who, done = true) => `<div class="sig">${done ? `<i>${who}</i>` : '&nbsp;'}<small>${who}</small></div>`;
+function paperLetter(r, signed, extra = '') {
+  return sheet('FOOD TERMINAL INC. · Request to NFA', [['Letter', r.ref], ['Rice requested', fmt(r.qty) + ' sacks'], ['Logbook balance when written', fmt(r.bookAtWriting ?? 0) + ' sacks']], extra + sign('Administrator', signed));
+}
+function paperReply(r, text, label) { return sheet('NATIONAL FOOD AUTHORITY · Reply', [['Re', r.ref], ['Decision', text], ...(label ? [['Delivery date', label]] : [])], sign('NFA officer')); }
+function paperReceiving(r, e, c, result = '') {
+  const row = (ok, t) => `<li class="${ok === null ? '' : ok ? 'yes' : 'no'}">${ok === null ? '☐' : ok ? '☑' : '☒'} ${t}</li>`;
+  return sheet('RECEIVING REPORT (3 copies)', [['Letter', r.ref], ['Report no.', r.rcv || '—'], ['Receipt quantity', fmt(e.expected) + ' sacks'], ['Counted', c.counted ? fmt(e.counted) + ' sacks' : '—']], `<ul class="checks">${row(c.docs, 'Documents match the order')}${row(c.seals, 'Seals and sacks intact')}${row(c.qty, 'Quantity and quality acceptable')}</ul>${result}`);
+}
+function paperSlip(t, stage, extra = '') {
+  const st = ['Written in the distribution logbook', 'Barangay office called', 'Rice prepared', 'Tally sheet signed'];
+  return sheet(`DISTRIBUTION SLIP no. ${t.slip}`, [['Area', t.name], ['Allocation', fmt(t.qty) + ' sacks'], ['Status', st[stage]]], extra);
+}
+function paperNote(head, rows, extra = '') { return sheet(head, rows, extra); }
+const TYPE_LABEL = { opening: 'Beginning inventory', delivery: 'Delivery received', distribution: 'Distributed', allocation: 'Other allocation', spoilage: 'Spoilage', adjustment: 'Adjustment (count)' };
+let bookRows = [];
+function addBookLine(l) {
+  bookRows.push(l); bookRows = bookRows.slice(-18);
+  $('book').innerHTML = bookRows.map(x => `<tr class="${x.cls || ''}"><td>${x.date}</td><td>${x.text}</td><td class="num">${x.inn ? fmt(x.inn) : ''}</td><td class="num">${x.out ? (x.wrote ? `<s>${fmt(x.out)}</s> ` : '') + fmt(x.wrote ?? x.out) : ''}</td><td class="num">${fmt(x.balance)}</td></tr>`).join('');
+  $('bookWrap').scrollTop = 1e6;
+}
+function lineFrom(p) {
+  const adj = p.type === 'adjustment';
+  return { date: p.date, text: TYPE_LABEL[p.type] + (p.area ? ` · ${p.area}` : '') + (p.note && p.type === 'delivery' ? ` · ${p.note.split(' for ')[0].replace('Delivery ', '')}` : ''), inn: p.bookDelta > 0 ? p.bookDelta : 0, out: p.bookDelta < 0 ? -p.bookDelta : 0, wrote: p.wrote, balance: p.balance, cls: adj ? 'adj' : '' };
+}
+function setDayHeader(e) {
+  curDay = e.day; $('dayLabel').textContent = `Day ${e.day + 1} of 31`; $('dateLabel').textContent = `${e.weekday}, ${e.label}, 2025`;
+  $('bar').style.width = ((e.day + 1) / 31) * 100 + '%';
+}
+/* ---- Office helpers ---- */
+const deskPos = k => P.desk[k];
+function resetActors() {
+  for (const [k, a] of [['mgr', A.mgr], ['inv', A.inv], ['dst', A.dst]]) { place(a, deskPos(k), PI, 'sit'); a.carry = 0; a.visible = true; }
+  place(A.w1, [-2.5, 2.4], 0); place(A.w2, [2.5, 2.4], 0); place(A.nfa, P.nfaDesk, 0); place(A.nfaDrv, [-52, 12], 0); place(A.ftiDrv, [-6.5, 11.5], 0);
+  place(A.rep, [47.5, 8.6], 0);
+  VIL.forEach((v, i) => { v.visible = false; place(v, [43 + i * 1.3, 9.5], 0); v.carry = 0; });
+  A.nfaDrv.visible = true; A.ftiDrv.visible = true;
+  for (const a of [A.w1, A.w2, A.nfa, A.rep, A.nfaDrv, A.ftiDrv]) { a.carry = 0; a.pose = 'stand'; }
+  place(TR.nfa, [-80, 15.2], PI / 2); TR.nfa.visible = false; TR.nfa.cargo = 0;
+  place(TR.fti, P.ftiPark, PI); TR.fti.visible = true; TR.fti.cargo = 0;
+  monitors.mgr = monitors.inv = monitors.dst = false; papers.length = 0;
+}
+async function leaveDesk(a, key, route) { monitors[key] = true; a.pose = 'stand'; a.z = -2.7; await walk(a, [[a.x, -1.6], P.doorIn, P.doorOut, ...route]); monitors[key] = false; }
+async function backToDesk(a, key, from) { await walk(a, [...from, P.doorOut, P.doorIn, [deskPos(key)[0], -2.7]]); place(a, deskPos(key), PI, 'sit'); }
+const OFFICE_TO_YARD = [[-11, 9.5]];
+async function homeAll() { await Promise.all([A.w1, A.w2].map((w, i) => walk(w, [[0, 3.4], [i ? 2.5 : -2.5, 2.4]]).then(() => { w.h = 0; w.carry = 0; }))); }
+const lastSlot = () => clamp(Math.floor((visualStock - 0.01) / SLOT_CAP), 0, N_SLOTS - 1);
+function throughAisle(slot) { const s = slotPos(slot); return s.stand[1] > 0 ? [[s.stand[0], 3.2], s.stand] : [[0, 3.2], [0, -0.6], s.stand]; }
+function backFromSlot(slot) { const s = slotPos(slot); return s.stand[1] > 0 ? [[s.stand[0], 3.2], [0, 3.4]] : [[0, -0.6], [0, 3.4]]; }
+
+function flyPaper(from, to, secs) {
+  const p = { x: from[0], y: 2, z: from[1] }; papers.push(p);
+  const run = RUN; const t0 = { t: 0 };
+  return new Promise(res => {
+    const w = { t: secs, res: () => { papers.splice(papers.indexOf(p), 1); res(); }, run, tick: dt => { t0.t += dt; const k = clamp(t0.t / secs, 0, 1); p.x = from[0] + (to[0] - from[0]) * k; p.z = from[1] + (to[1] - from[1]) * k; p.y = 2 + Math.sin(k * PI) * 7; } };
+    waiters.push(w);
+  });
+}
+
+async function unloadTruck(truck, qty, rear) {
+  const B = clamp(Math.round(qty / 200), 3, 8), total = truck.cargo, chunks = []; let rest = qty;
+  for (let i = 0; i < B; i++) { const c = i === B - 1 ? rest : Math.round(qty / B); chunks.push(c); rest -= c; }
+  let planned = visualStock, remaining = qty; const workers = [A.w1, A.w2];
+  const run = async (w, mine) => {
+    for (const c of mine) {
+      const slot = clamp(Math.floor(planned / SLOT_CAP), 0, N_SLOTS - 1); planned += c;
+      await walk(w, [[0, 7.5], [3, 11.8], [rear[0] - 1.2, rear[1]]]);
+      w.carry = 1; remaining -= c; truck.cargo = total * Math.max(remaining, 0) / qty; await sleep(0.4);
+      await walk(w, [[3, 11.8], [0, 7.5], [0, 3.4], ...throughAisle(slot)]);
+      visualStock += c; w.carry = 0; await sleep(0.3);
+      await walk(w, backFromSlot(slot));
+    }
+  };
+  await Promise.all(workers.map((w, i) => run(w, chunks.filter((_, k) => k % 2 === i))));
+  truck.cargo = 0; await homeAll();
+}
+async function tripToVillage(qty, area, rec) {
+  const ft = TR.fti, drv = A.ftiDrv, dstA = A.dst;
+  camGoal('road'); cam.follow = ft; dstA.visible = false; drv.visible = false;
+  await walk(ft, [[P.ftiPark[0], 15.2], [30, 15.2], P.village]);
+  cam.follow = null; camGoal('village');
+  place(drv, [40.5, 13.2], PI / 2); place(dstA, [41.8, 13.6], PI / 2, 'stand'); drv.visible = dstA.visible = true;
+  say(A.rep, `Welcome. ${area} is ready.`, 2); await sleep(1.4);
+  const n = clamp(Math.ceil(qty / 40), 1, 5), total = ft.cargo, start = total;
+  setStep('Steps 19–29 · Beneficiary registration, payment and release', 'Outside BigasTrack: only the total released is recorded');
+  note([46, 6, 12], 'Registration, payment and release of rice happen outside the system', 4);
+  await Promise.all(VIL.slice(0, n).map(async (v, i) => {
+    place(v, [43.5 + i * 1.4, 10.4], 0); v.visible = true; await sleep(i * 0.5);
+    await walk(v, [[41.8 + i * 0.4, 13.0]]); v.carry = 1; ft.cargo = Math.max(0, start * (1 - (i + 1) / n)); await sleep(0.5);
+    await walk(v, [[48 + i * 1.5, 10.5], [60 + i * 2, 11]]); v.visible = false; v.carry = 0;
+  }));
+  await sleep(0.4); ft.cargo = 0;
+}
+async function returnTrip() {
+  const ft = TR.fti, drv = A.ftiDrv, dstA = A.dst;
+  drv.visible = false; dstA.visible = false; camGoal('road'); cam.follow = ft;
+  await walk(ft, [[62, 15.2], [62, 17.2], [-9, 17.2], P.ftiPark]); cam.follow = null;
+  place(drv, [-6.5, 11.5], 0); drv.visible = true; place(dstA, [-6.2, 12.4], PI, 'stand'); dstA.visible = true;
+  await backToDesk(dstA, 'dst', [[-11, 11]]);
+}
+/* ---- Manual scenes ---- */
+const toBookDesk = key => [P.desk[key][0], -1.8];
+async function sceneOpening(e) {
+  camGoal('office'); monitors.inv = true; setStep('Setup · Beginning inventory', 'Writing the beginning inventory on page 1 of the stock logbook');
+  setScreen('Stock logbook · page 1', paperNote('STOCK LOGBOOK', [['Date', e.entry.date], ['Particulars', 'Beginning inventory'], ['Quantity', fmt(e.entry.qty) + ' sacks']]));
+  say(A.inv, `Beginning inventory: ${fmt(e.entry.qty)} sacks`, 2.6); visualStock = e.entry.qty; hud.phys = hud.book = e.phys;
+  addBookLine({ date: e.entry.date, text: 'Beginning inventory', inn: e.entry.qty, balance: e.entry.qty }); hud.entries = e.tally.entries; renderHud(); await sleep(2.8); monitors.inv = false;
+}
+async function scenePlan(e) {
+  for (const t of e.trips) {
+    camGoal('office'); monitors.dst = true;
+    setStep('Steps 15–16 · Allocate and schedule by hand', `Writing the schedule for ${t.name} (${e.forLabel})`);
+    setScreen('Distribution logbook', paperSlip(t, 0));
+    say(A.dst, `Slip ${t.slip}: ${t.name}, ${fmt(t.qty)} sacks, ${e.forLabel}`, 2.8); await sleep(2.4);
+    camGoal('village'); setStep('Step 17 · Coordinate with the barangay or LGU', `Phoning the ${t.name} barangay office`);
+    setScreen('Distribution logbook', paperSlip(t, 1));
+    say(A.dst, `Calling the ${t.name} office`, 2); await sleep(1.4); say(A.rep, 'Noted. We will prepare the queue.', 2.2); await sleep(2);
+    monitors.dst = false;
+  }
+}
+async function sceneNfa(e) {
+  const r = e.req; camGoal('nfa');
+  if (e.step === 'revise') {
+    setStep('Steps 3–4 · NFA review', `NFA returns ${r.ref} for correction`);
+    setScreen('Reply from NFA', paperReply(r, 'Returned for revision. ' + e.note));
+    say(A.nfa, 'Reading the letter...', 1.6); await sleep(1.8); say(A.nfa, 'Please reduce the quantity.', 2.4); await sleep(2.6);
+    camGoal('overview'); await flyPaper([-54, 8], [-20.5, -3], 3); return;
+  }
+  setStep('Steps 3–5 · NFA approves and confirms the schedule', `NFA approves ${r.ref}`);
+  setScreen('Letter at the NFA depot', paperLetter(r, true));
+  say(A.nfa, 'Reading the letter...', 1.6); await sleep(1.8); say(A.nfa, `Approved: ${fmt(r.approvedQty)} sacks. Signing.`, 2.6);
+  inboundMap[r.ref] = r.approvedQty; renderHud(); await sleep(2.4);
+  setScreen('Reply from NFA', paperReply(r, 'Approved', e.scheduledLabel)); say(A.nfa, `Delivery on ${e.scheduledLabel}`, 2.4); await sleep(2);
+  camGoal('overview'); await flyPaper([-54, 8], [-20.5, -3], 3);
+  camGoal('office'); say(A.inv, 'Reply filed with the letter', 2.4); await sleep(1.8);
+}
+async function sceneLetter(e) {
+  const r = e.req; camGoal('office'); monitors.mgr = true;
+  setStep('Step 1 · Determine the required supply', 'The Administrator reads the logbook balance and decides by judgment');
+  setScreen('Stock logbook', paperNote('STOCK LOGBOOK · last line', [['Balance', fmt(r.bookAtWriting) + ' sacks'], ['Reorder level (judgment)', fmt(TL.settings.reorderLevel) + ' sacks']], '<small>No forecast. The decision rests on the last balance written in the book.</small>'));
+  say(A.mgr, `The book says ${fmt(r.bookAtWriting)} sacks. Time to ask NFA for more.`, 3.4); await sleep(3.4); monitors.mgr = false; monitors.inv = true;
+  setStep('Step 2 · Write and submit the request to NFA', `Writing ${r.ref} for ${fmt(r.qty)} sacks`);
+  setScreen('Request letter', paperLetter(r, false)); say(A.inv, `Writing the letter: ${fmt(r.qty)} sacks`, 2.6); await sleep(2.6);
+  setScreen('Request letter', paperLetter(r, true)); say(A.mgr, 'Signed.', 1.6); await sleep(1.6);
+  camGoal('overview'); setStep('Step 2 · Submit to NFA', 'The signed letter is sent to the NFA depot'); await flyPaper([-20.5, -3], [-54, 8], 3.2); monitors.inv = false;
+}
+async function sceneResubmit(e) {
+  const r = e.req; camGoal('office'); monitors.inv = true;
+  setStep('Step 4 · Correct and resubmit', `Rewriting ${r.ref} with ${fmt(r.qty)} sacks`);
+  setScreen('Request letter', paperLetter(r, true)); say(A.inv, `Rewriting it: ${fmt(r.qty)} sacks. Signing again.`, 2.8); await sleep(2.6);
+  camGoal('overview'); await flyPaper([-20.5, -3], [-54, 8], 3); monitors.inv = false;
+}
+async function sceneDelivery(e) {
+  const r = e.req, nt = TR.nfa, inv = A.inv, drv = A.nfaDrv;
+  setStep('Steps 6–7 · Withdraw, transport and receive', `NFA delivery for ${r.ref}${e.late ? ' (a day late)' : ''}`);
+  setScreen('Awaiting delivery', paperNote('DELIVERY DUE TODAY', [['Letter', r.ref], ['Expected', fmt(e.expected) + ' sacks']]));
+  nt.visible = true; place(nt, [-80, 15.2], PI / 2); nt.cargo = clamp(Math.ceil(e.expected / 150), 4, 14); drv.visible = false;
+  cam.follow = nt; camGoal('road'); await walk(nt, [[-20, 15.2], [8, 15.2], P.nfaPark]); cam.follow = null; camGoal('receiving');
+  place(drv, [5.9, 12.6], PI); drv.visible = true; say(drv, `Delivery for ${r.ref}. The receipt says ${fmt(e.expected)} sacks.`, 2.6);
+  await leaveDesk(inv, 'inv', [[-11, 11], [3, 12.8], [6.4, 13.4]]); inv.carry = 2;
+  const c = { docs: null, seals: null, qty: null, counted: false };
+  setStep('Steps 8–10 · Check documents, seals, quantity and quality', 'Checking by hand, with the clipboard');
+  setScreen('Receiving report', paperReceiving(r, e, c));
+  c.docs = true; say(inv, 'Comparing the receipt with the letter. It matches.', 2); setScreen('Receiving report', paperReceiving(r, e, c)); await sleep(1.9);
+  c.seals = true; say(inv, 'Seals and sacks are intact', 1.8); setScreen('Receiving report', paperReceiving(r, e, c)); await sleep(1.7);
+  c.counted = true; say(inv, `Counting the sacks by hand: ${fmt(e.counted)}`, 2.4); setScreen('Receiving report', paperReceiving(r, e, c)); await sleep(2.2);
+  if (e.hold) {
+    c.qty = false; say(inv, `${fmt(e.expected - e.counted)} sacks short of the receipt. Writing the problem on the report.`, 3.2);
+    setScreen('Receiving report', paperReceiving(r, e, c, '<div class="note bad"><b>Problem noted on the report</b><br><small>The rice is not counted into stock until it is settled.</small></div>'));
+    setStep('Step 10 · Record the problem', 'Held. The truck waits for a signed agreement.'); await sleep(3.2);
+    inv.carry = 0; await backToDesk(inv, 'inv', [[3, 12.8], [-11, 11]]); return;
+  }
+  c.qty = true; say(inv, 'Quantity and quality are acceptable', 1.8); setScreen('Receiving report', paperReceiving(r, e, c)); await sleep(1.6);
+  await acceptDelivery(e, r, c);
+}
+async function acceptDelivery(e, r, c) {
+  const inv = A.inv, nt = TR.nfa;
+  setStep('Steps 11–14 · Receiving report, delivery details, storage', 'Report signed in 3 copies. The book is updated at the end of the day.');
+  hud.phys = e.phys; delete inboundMap[r.ref]; hud.entries = e.tally.entries; renderHud();
+  setScreen('Receiving report', paperReceiving(r, e, c, `<div class="note ok"><b>${r.rcv} signed by the driver and Inventory staff</b><br><small>Rice is stored. The logbook still shows the old balance.</small></div>`));
+  say(A.nfaDrv, 'Signing my copy', 1.8); say(inv, `Report ${r.rcv}: 3 copies`, 2.4);
+  inv.carry = 0; camGoal('receiving');
+  await Promise.all([unloadTruck(nt, e.entry.qty, P.nfaRear), (async () => { await sleep(1.5); await backToDesk(inv, 'inv', [[3, 12.8], [-11, 11]]); })()]);
+  A.nfaDrv.visible = false; await walk(nt, [[8, 17.2], [-70, 17.2]]); nt.visible = false; place(A.nfaDrv, [-52, 12], 0); A.nfaDrv.visible = true;
+}
+async function sceneResolve(e) {
+  const r = e.req, inv = A.inv; camGoal('receiving');
+  setStep('Step 10 · Settle the held delivery', `Settling ${r.rcv}`);
+  await leaveDesk(inv, 'inv', [[-11, 11], [3, 12.8], [6.4, 13.4]]);
+  say(inv, `Both sides sign: accept ${fmt(e.qty)} sacks, as counted.`, 3); setScreen('Receiving report', paperNote('NOTE SIGNED BY BOTH SIDES', [['Report', r.rcv], ['Agreed quantity', fmt(e.qty) + ' sacks']])); await sleep(2.8);
+  await acceptDelivery({ expected: r.approvedQty, counted: r.counted, phys: e.phys, entry: e.entry, tally: e.tally }, r, { docs: true, seals: true, qty: true, counted: true });
+}
+async function sceneCount(e) {
+  const inv = A.inv; camGoal('warehouse'); monitors.inv = true;
+  setStep('Weekly physical count', 'Saturday: counting the stacks against the logbook');
+  say(inv, 'Saturday count. Taking the logbook to the warehouse.', 2.6); await sleep(1); monitors.inv = false;
+  await leaveDesk(inv, 'inv', [[-11, 9.5], [-3, 9], [0, 7.5], [0, 3.4], [0, -0.6]]); inv.carry = 2;
+  const run = async w => { await walk(w, [[0, 3.4], [0, -0.6], [w === A.w1 ? -8 : 8, -0.6]]); };
+  setScreen('Count sheet', paperNote('COUNT SHEET', [['Counting', 'every stack, one by one']]));
+  await Promise.all([walk(inv, [[-8.5, -0.6], [8.5, -0.6], [0, -0.6]]), run(A.w1), run(A.w2)]);
+  say(inv, `Counted ${fmt(e.countedPhys)} sacks. The book says ${fmt(e.bookBefore)}.`, 3);
+  const ok = e.variance === 0; hud.phys = e.countedPhys;
+  setScreen('Count sheet', paperNote('COUNT SHEET', [['Counted', fmt(e.countedPhys) + ' sacks'], ['Logbook', fmt(e.bookBefore) + ' sacks'], ['Difference', (e.variance > 0 ? '+' : '') + fmt(e.variance)]], ok ? '<div class="note ok"><b>The book matches the count</b></div>' : '<div class="note bad"><b>The book is off. An adjustment line will be written tonight.</b></div>'));
+  renderHud(); await sleep(3);
+  inv.carry = 0; await homeAll(); await backToDesk(inv, 'inv', [[0, -0.6], [0, 3.4], [0, 7.5], [-3, 9], [-11, 9.5]]);
+}
+async function scenePrepare(e) {
+  const t = e.trip, dstA = A.dst, ft = TR.fti;
+  camGoal('office'); setStep('Step 15 · Check available inventory', 'Flipping through the stock logbook for the last balance');
+  setScreen('Stock logbook', paperNote('STOCK LOGBOOK · last line', [['Balance (last night)', fmt(e.bookNow) + ' sacks'], ['This allocation', fmt(t.qty) + ' sacks'], ['Left after', e.bookCheck >= 0 ? fmt(e.bookCheck) + ' sacks' : 'short by ' + fmt(-e.bookCheck)]], '<small>Today\'s deliveries and releases are not in the book yet.</small>'));
+  dstA.pose = 'stand'; dstA.z = -2.7; await walk(dstA, [[dstA.x, -1.8], toBookDesk('inv')]);
+  say(dstA, e.bookCheck >= 0 ? `Book says ${fmt(e.bookNow)}. Enough for ${fmt(t.qty)}.` : `Book says ${fmt(e.bookNow)}. That may not be enough.`, 3); await sleep(2.8);
+  camGoal('warehouse'); setStep('Step 18 · Prepare the rice', `Preparing ${fmt(t.qty)} sacks for ${t.name}`);
+  setScreen('Distribution slip', paperSlip(t, 2));
+  await walk(dstA, [[-19.5, -1.2], P.doorIn, P.doorOut, [-11, 9.5], [-3, 9], [0, 7.5], [0, 3.4]]);
+  const target = Math.min(t.qty, Math.max(hud.phys, 0)), B = clamp(Math.round(target / 70), 1, 4), per = target / B, total = clamp(Math.ceil(t.qty / 30), 2, 14);
+  for (let i = 0; i < B; i++) {
+    const w = i % 2 ? A.w2 : A.w1, slot = lastSlot();
+    await walk(w, [[w.x, 3.0], ...throughAisle(slot)]); w.carry = 1; visualStock = Math.max(0, visualStock - per); await sleep(0.3);
+    await walk(w, [...backFromSlot(slot), [0, 7.5], [-4.5, 11.8], [P.ftiRear[0] + 1.3, P.ftiRear[1]]]);
+    w.carry = 0; ft.cargo = Math.min(total, Math.round(total * (i + 1) / B)); await sleep(0.3);
+    await walk(w, [[-4.5, 11.8], [0, 7.5], [0, 3.4], [i % 2 ? 2.5 : -2.5, 2.4]]); w.h = 0;
+  }
+}
+async function sceneRelease(e) {
+  const t = e.trip; await tripToVillage(e.released, t.name);
+  setStep('Step 30 · Record the release', `Tally sheet signed for slip ${t.slip}`);
+  hud.phys = e.phys; renderHud();
+  setScreen('Distribution slip', paperSlip(t, 3, `<div class="ln"><span>Released</span><b>${fmt(e.released)} of ${fmt(t.qty)} sacks</b></div>${sign('Barangay representative')}<small>Not yet in the stock logbook.</small>`));
+  say(A.rep, 'Signed the tally sheet', 2.2); say(A.dst, `${fmt(e.released)} sacks released. Slip signed.`, 2.6); await sleep(2.6);
+  await returnTrip();
+}
+async function sceneOther(e) {
+  camGoal('warehouse'); setStep('Other allocation', 'Rice set aside for another allocation');
+  await scenePrepare({ trip: { slip: '—', name: 'Other allocation', qty: e.qty }, bookNow: e.book, bookCheck: e.book - e.qty });
+  await tripToVillage(e.qty, 'the allocation'); hud.phys = e.phys; renderHud();
+  setScreen('Allocation slip', paperNote('ALLOCATION SLIP', [['Quantity', fmt(e.qty) + ' sacks'], ['Received by', 'signed']], '<small>Not yet in the stock logbook.</small>')); say(A.dst, 'Slip signed', 2.2); await sleep(2.2); await returnTrip();
+}
+async function sceneSpoilage(e) {
+  const inv = A.inv; camGoal('warehouse'); const slot = lastSlot();
+  setStep('Spoilage', 'Storage inspection finds damaged sacks');
+  await leaveDesk(inv, 'inv', [[-11, 9.5], [-3, 9], [0, 7.5], [0, 3.4], ...throughAisle(slot)]);
+  say(inv, `Found ${fmt(e.qty)} torn sacks`, 2.4); inv.carry = 1; visualStock = Math.max(0, visualStock - e.qty); await sleep(1.2);
+  await walk(inv, [...backFromSlot(slot).slice(0, 1), [9, -0.6], [9, -4.6]]); inv.carry = 0; hud.phys = e.phys; renderHud();
+  setScreen('Spoilage note', paperNote('SPOILAGE NOTE', [['Quantity', fmt(e.qty) + ' sacks'], ['Cause', e.cause]], '<small>Written in the book tonight.</small>')); say(inv, 'Noted on paper', 2.2); await sleep(2.2);
+  await backToDesk(inv, 'inv', [[0, -0.6], [0, 3.4], [0, 7.5], [-3, 9], [-11, 9.5]]);
+}
+async function sceneBalance(e) {
+  const inv = A.inv, dstA = A.dst; camGoal('office'); monitors.inv = true;
+  setStep('Steps 11–14 and 30 · Update the inventory records', 'End of day: posting every movement into the stock logbook by hand');
+  dstA.pose = 'stand'; dstA.z = -2.7; await walk(dstA, [[dstA.x, -1.8], [P.desk.inv[0] + 1.6, -1.8]]);
+  if (!e.lines.length) { say(inv, 'No movements today. The balance stays the same.', 2.4); await sleep(2.4); }
+  for (const l of e.lines) {
+    if (l.skipped) { say(inv, 'Writing today\'s lines...', 1.2); await sleep(0.6); continue; }
+    say(inv, `Writing: ${TYPE_LABEL[l.type]}${l.area ? ' ' + l.area : ''} ${fmt(l.qty)}`, 1.8);
+    setScreen('Stock logbook', paperNote('POSTING TODAY', [['Entry', TYPE_LABEL[l.type] + (l.area ? ' · ' + l.area : '')], ['Quantity', fmt(l.wrote ?? l.qty) + ' sacks']]));
+    addBookLine(lineFrom(l)); hud.book = l.balance; renderHud(); await sleep(1.5);
+  }
+  say(inv, 'Adding it up on the calculator', 2); hud.book = e.book; hud.entries = e.tally.entries; renderHud(); await sleep(1.8);
+  place(dstA, [dstA.x, -3.9], PI, 'stand'); await walk(dstA, [[P.desk.dst[0], -2.7]]); place(dstA, P.desk.dst, PI, 'sit'); monitors.inv = false;
+}
+async function sceneReport(e) {
+  camGoal('office'); monitors.mgr = monitors.inv = true;
+  setStep('Step 31 · Generate the inventory report', 'Month end: copying the totals from the logbooks onto the report form');
+  const s = TL.summary;
+  setScreen('Monthly inventory report', paperNote('MONTHLY INVENTORY REPORT · JAN 2025', [['Beginning', '3,000'], ['Delivered', fmt(s.delivered)], ['Released to areas', fmt(s.released)], ['Other allocation', '342'], ['Spoilage', '17'], ['Ending (book)', fmt(s.book)]], '<small>Totals added by hand and checked twice.</small>'));
+  say(A.inv, 'Copying totals from three logbooks', 2.8); await sleep(3); say(A.mgr, 'Checking the report and signing it', 2.8); await sleep(3); monitors.mgr = monitors.inv = false;
+}
+function showSummary() {
+  const s = TL.summary, rec = s.record, t = s.tally; finished = true; camGoal('overview');
+  setStep('Month complete', 'January 2025 simulated with the logbook process');
+  setScreen('Month summary · January 2025', `<table class="sum"><tr><th></th><th>Simulation</th><th>FTI record</th></tr>
+  <tr><td>Area allocation released</td><td>${fmt(s.released)}</td><td>${fmt(rec.area)}</td></tr><tr><td>Rice delivered</td><td>${fmt(s.delivered)}</td><td>${fmt(rec.delivered)}</td></tr>
+  <tr><td>Actual stock at month end</td><td>${fmt(s.ending)}</td><td>${fmt(rec.ending)}</td></tr><tr><td>Logbook balance at month end</td><td>${fmt(s.book)}</td><td>—</td></tr>
+  <tr><td>Lowest actual stock</td><td>${fmt(s.minPhys)}</td><td>—</td></tr><tr><td>Restock letters</td><td>${s.requests}</td><td>—</td></tr></table>
+  <b>Work done by hand</b><table class="sum"><tr><td>Lines written in logbooks</td><td class="num">${fmt(t.entries)}</td></tr><tr><td>Hand calculations</td><td class="num">${fmt(t.calcs)}</td></tr><tr><td>Paper forms</td><td class="num">${fmt(t.forms)}</td></tr><tr><td>Signatures</td><td class="num">${fmt(t.signatures)}</td></tr><tr><td>Phone calls to barangays</td><td class="num">${fmt(t.calls)}</td></tr><tr><td>Physical counts</td><td class="num">${fmt(t.counts)}</td></tr></table>
+  <small>Area allocations are FTI's January 2025 figures. The reorder level, request size, count day, posting time and visit order are assumptions. Counts of entries, forms and signatures come from this simulation, not from FTI.</small>`);
+}
+async function playEvent(e) {
+  if (e.tally) { hud.entries = Math.max(hud.entries, 0); }
+  switch (e.t) {
+    case 'day': setDayHeader(e); camGoal('overview'); if (!e.op) { setStep('Closed', 'Sunday: the warehouse is closed'); await sleep(0.8); } else { setStep('', `${e.weekday}, ${e.label}`); await sleep(0.8); } break;
+    case 'opening': await sceneOpening(e); break;
+    case 'plan': await scenePlan(e); break;
+    case 'nfa': await sceneNfa(e); break;
+    case 'resubmit': await sceneResubmit(e); break;
+    case 'letter': await sceneLetter(e); break;
+    case 'delivery': await sceneDelivery(e); break;
+    case 'resolve': await sceneResolve(e); break;
+    case 'count': await sceneCount(e); break;
+    case 'prepare': await scenePrepare(e); break;
+    case 'release': await sceneRelease(e); break;
+    case 'other': await sceneOther(e); break;
+    case 'spoilage': await sceneSpoilage(e); break;
+    case 'balance': await sceneBalance(e); break;
+    case 'report': await sceneReport(e); break;
+    case 'close': setStep('End of day', `Day closed. Logbook balance: ${fmt(e.book)} sacks · actual stock: ${fmt(e.phys)} sacks`); await sleep(0.6); break;
+  }
+}
+async function main(run) {
+  try {
+    for (const e of TL.events) { if (run !== RUN) return; await playEvent(e); if (run !== RUN) return; await sleep(0.15); }
+    showSummary(); window.__done = true;
+  } catch (err) { console.error(err); window.__error = String(err && err.stack || err); }
+}
+
+/* ---- World step, labels, loop ---- */
+function stepWorld(d) {
+  for (let i = waiters.length - 1; i >= 0; i--) { const w = waiters[i]; if (w.tick) w.tick(d); w.t -= d; if (w.t <= 0) { waiters.splice(i, 1); w.res(); } }
+  for (const m of [...ALL_ACTORS, TR.nfa, TR.fti]) { m.step(d); if (m.anim) m.anim(d); }
+  for (let i = bubbles.length - 1; i >= 0; i--) { bubbles[i].age += d; if (bubbles[i].age > bubbles[i].ttl) bubbles.splice(i, 1); }
+}
+function label2d(x, y, z, text, o = {}) {
+  const p = proj(x, y, z); if (!p) return;
+  g.font = `${o.size || 12}px system-ui, sans-serif`; const w = g.measureText(text).width + 12, h = (o.size || 12) + 8;
+  g.fillStyle = o.bg || 'rgba(255,255,255,0.92)'; g.strokeStyle = o.bd || '#cbd5e1'; g.lineWidth = 1;
+  g.beginPath(); g.roundRect(p[0] - w / 2, p[1] - h - (o.tail ? 6 : 0), w, h, 6); g.fill(); g.stroke();
+  if (o.tail) { g.beginPath(); g.moveTo(p[0] - 4, p[1] - 6); g.lineTo(p[0], p[1]); g.lineTo(p[0] + 4, p[1] - 6); g.fillStyle = o.bg || 'rgba(255,255,255,0.92)'; g.fill(); }
+  g.fillStyle = o.fg || '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, p[0], p[1] - h / 2 - (o.tail ? 6 : 0));
+}
+function wrapText(t, max = 30) { const words = t.split(' '), lines = []; let cur = ''; for (const w of words) { if ((cur + ' ' + w).trim().length > max) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); } lines.push(cur); return lines; }
+function drawLabels() {
+  for (const l of STATIC_LABELS) label2d(l.p[0], l.p[1], l.p[2], l.t, { size: 11, bg: 'rgba(15,23,42,.78)', fg: '#fff', bd: 'transparent' });
+  if ($('names').checked) for (const a of ALL_ACTORS) if (a.visible && a.role && cam.dist < 70) label2d(a.x, a.pose === 'sit' ? 2.6 : 3.0, a.z, a.role, { size: 10, bg: 'rgba(255,255,255,.75)', bd: 'transparent' });
+  for (const b of bubbles) {
+    const a = b.a, pos = a ? [a.x, (a.pose === 'sit' ? 2.6 : 2.95) + (a.role ? 0.7 : 0), a.z] : b.pos; const p = proj(...pos); if (!p) continue;
+    const lines = wrapText(b.text, 28); g.font = '12px system-ui, sans-serif';
+    const w = Math.max(...lines.map(l => g.measureText(l).width)) + 14, h = lines.length * 15 + 8, al = Math.min(1, (b.ttl - b.age) * 2, b.age * 4 + 0.2);
+    g.globalAlpha = al; g.fillStyle = b.plain ? '#fffbeb' : '#ffffff'; g.strokeStyle = b.plain ? '#f59e0b' : '#047857'; g.lineWidth = 1.4;
+    g.beginPath(); g.roundRect(p[0] - w / 2, p[1] - h - 8, w, h, 8); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(p[0] - 5, p[1] - 8); g.lineTo(p[0], p[1] - 1); g.lineTo(p[0] + 5, p[1] - 8); g.fill();
+    g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'top'; lines.forEach((l, i) => g.fillText(l, p[0], p[1] - h - 4 + i * 15)); g.globalAlpha = 1;
+  }
+}
+let last = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+  if (!paused) { const sd = dt * simSpeed, n = Math.max(1, Math.ceil(sd / 0.04)); for (let i = 0; i < n; i++) stepWorld(sd / n); }
+  // camera
+  let goal = cam.goal; if (cam.auto && goal) {
+    const f = cam.follow, k = 1 - Math.exp(-3 * dt), tx = f ? f.x : goal.tx, tz = f ? f.z : goal.tz;
+    cam.tx += (tx - cam.tx) * k; cam.tz += (tz - cam.tz) * k; cam.ty += (goal.ty - cam.ty) * k;
+    cam.yaw += (goal.yaw - cam.yaw) * k; cam.pitch += (goal.pitch - cam.pitch) * k; cam.dist += (goal.dist - cam.dist) * k;
+  }
+  renderScene(drawDynamic()); drawLabels();
+  requestAnimationFrame(frame);
+}
+
+/* ---- Controls ---- */
+function readConfig() {
+  return { settings: { reorderLevel: +$('sReorder').value, targetLevel: +$('sTarget').value, leadTimeDays: +$('sLead').value }, opts: { revision: $('oRev').checked, delay: $('oDelay').checked, discrepancy: $('oDisc').checked, mistakes: $('oMist').checked } };
+}
+function start() {
+  RUN++; waiters.length = 0; bubbles.length = 0; bookRows = []; inboundMap = {}; finished = false; window.__done = false; window.__error = null;
+  $('book').innerHTML = ''; visualStock = 0; hud.book = 0; hud.phys = 0; hud.entries = 0; renderHud();
+  cam.follow = null; resetActors(); camGoal('overview'); Object.assign(cam, cam.goal);
+  TL = buildManual(readConfig());
+  $('settingsLine').textContent = `Reorder level ${fmt(TL.settings.reorderLevel)} sacks · refill toward ${fmt(TL.settings.targetLevel)} · NFA lead time ${TL.settings.leadTimeDays} days · capacity ${fmt(TL.settings.capacity)} sacks`;
+  setScreen('On the desk', '<small>Press play. The paper forms and logbook pages show what staff write at each step.</small>'); setStep('', 'January 2025 · FTI Cebu City Main Branch · logbook process');
+  main(RUN);
+}
+$('play').onclick = () => { paused = !paused; $('play').textContent = paused ? '▶ Play' : '❚❚ Pause'; };
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { simSpeed = +b.dataset.speed; document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); });
+$('restart').onclick = () => { paused = false; $('play').textContent = '❚❚ Pause'; start(); };
+$('apply').onclick = $('restart').onclick;
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('play').click(); } });
+let drag = null;
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; cam.auto = false; document.querySelectorAll('[data-cam]').forEach(x => x.classList.remove('on')); cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; cam.yaw -= (e.clientX - drag.x) * 0.006; cam.pitch = clamp(cam.pitch + (e.clientY - drag.y) * 0.005, 0.15, 1.35); drag = { x: e.clientX, y: e.clientY }; });
+cv.addEventListener('pointerup', () => drag = null);
+cv.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clamp(cam.dist * (1 + e.deltaY * 0.001), 12, 220); cam.auto = false; }, { passive: false });
+addEventListener('resize', resize);
+resize(); buildStatic(); buildStatic2(); start(); requestAnimationFrame(frame);
+
+</script></body></html>
